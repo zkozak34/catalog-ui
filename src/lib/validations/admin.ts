@@ -1,0 +1,62 @@
+import { z } from "zod";
+
+const optStr = (max = 5000) => z.string().trim().max(max).optional().or(z.literal(""));
+const num = z.number({ error: "Sayı girin" }).int().min(0).max(100000);
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(2, "Ad en az 2 karakter olmalı").max(120),
+  slug: z.string().trim().max(140).regex(/^[a-z0-9-]*$/, "Yalnızca küçük harf, rakam ve tire").optional().or(z.literal("")),
+  description: optStr(500),
+  imageUrl: z.string().max(500).nullable().optional(),
+  order: num,
+  isActive: z.boolean(),
+});
+export type CategoryInput = z.infer<typeof categorySchema>;
+
+export const productSchema = z.object({
+  name: z.string().trim().min(2, "Ad en az 2 karakter olmalı").max(160),
+  slug: z.string().trim().max(180).regex(/^[a-z0-9-]*$/, "Yalnızca küçük harf, rakam ve tire").optional().or(z.literal("")),
+  categoryId: z.string().min(1, "Kategori seçin"),
+  summary: optStr(300),
+  description: optStr(10000),
+  specs: z.array(z.object({ key: z.string().trim().min(1, "Özellik adı boş olamaz").max(80), value: z.string().trim().min(1, "Değer boş olamaz").max(300) })).max(50),
+  images: z.array(z.string().max(500)).max(12),
+  isFeatured: z.boolean(),
+  isPublished: z.boolean(),
+  order: num,
+  catalogIds: z.array(z.string()),
+});
+export type ProductInput = z.infer<typeof productSchema>;
+
+export const catalogSchema = z.object({
+  title: z.string().trim().min(2, "Başlık en az 2 karakter olmalı").max(160),
+  description: optStr(1000),
+  coverUrl: z.string().max(500).nullable().optional(),
+  fileUrl: z.string().min(1, "PDF dosyası yükleyin").max(500),
+  fileSize: z.number().int().nullable().optional(),
+  pageCount: z.number({ error: "Sayı girin" }).int().min(1).max(5000).nullable().optional(),
+  order: num,
+  isActive: z.boolean(),
+  productIds: z.array(z.string()),
+});
+export type CatalogInput = z.infer<typeof catalogSchema>;
+
+export const settingsSchema = z.object({
+  companyName: z.string().trim().min(2, "Şirket adı gerekli").max(160),
+  tagline: optStr(300),
+  phones: z.string().max(1000), // satır başına bir telefon
+  email: z.union([z.literal(""), z.email("Geçerli e-posta girin")]),
+  address: optStr(500),
+  mapLat: z.number().min(-90).max(90).nullable(),
+  mapLng: z.number().min(-180).max(180).nullable(),
+  mapEmbedUrl: z.union([z.literal(""), z.url("Geçerli URL girin")]),
+  whatsappNumber: z.string().trim().max(20).regex(/^[0-9+\s]*$/, "Yalnızca rakam girin (örn. 905325744955)"),
+  whatsappText: optStr(300),
+  instagram: z.union([z.literal(""), z.url("Geçerli URL girin")]),
+  facebook: z.union([z.literal(""), z.url("Geçerli URL girin")]),
+  linkedin: z.union([z.literal(""), z.url("Geçerli URL girin")]),
+  youtube: z.union([z.literal(""), z.url("Geçerli URL girin")]),
+  seoTitle: optStr(160),
+  seoDescription: optStr(320),
+});
+export type SettingsInput = z.infer<typeof settingsSchema>;
