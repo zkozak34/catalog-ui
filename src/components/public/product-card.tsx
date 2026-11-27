@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 export function ProductCard({
-  href, name, summary, image, label,
-}: { href: string; name: string; summary?: string | null; image?: string | null; label?: string }) {
+  href, name, summary, image, label, eager = false,
+}: { href: string; name: string; summary?: string | null; image?: string | null; label?: string; eager?: boolean }) {
   return (
     <Link href={href} className="group flex flex-col border bg-card transition-colors hover:border-primary">
       <div className="relative aspect-[4/3] overflow-hidden border-b bg-secondary">
         {image ? (
-          <Image src={image} alt={name} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <Image src={image} alt={name} fill {...(eager ? { loading: "eager", fetchPriority: "high" } : {})} sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : (
           <div className="bg-grid absolute inset-0" />
         )}

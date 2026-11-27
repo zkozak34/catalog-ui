@@ -83,8 +83,8 @@ export default async function HomePage() {
         <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">
           <SectionHeading eyebrow="Öne çıkanlar" title="Öne çıkan ürünler" />
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((p) => (
-              <ProductCard key={p.id} href={`/urunler/${p.slug}`} name={p.name} summary={p.summary} image={p.images[0]} label={p.category.name} />
+            {products.map((p, i) => (
+              <ProductCard key={p.id} eager={i < 3} href={`/urunler/${p.slug}`} name={p.name} summary={p.summary} image={p.images[0]} label={p.category.name} />
             ))}
           </div>
         </section>

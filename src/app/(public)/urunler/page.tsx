@@ -44,8 +44,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/urunler
           <p className="mt-12 border bg-card p-10 text-center text-muted-foreground">Bu kriterlere uygun ürün bulunamadı.</p>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((p) => (
-              <ProductCard key={p.id} href={`/urunler/${p.slug}`} name={p.name} summary={p.summary} image={p.images[0]} label={p.category.name} />
+            {products.map((p, i) => (
+              <ProductCard key={p.id} eager={i < 3} href={`/urunler/${p.slug}`} name={p.name} summary={p.summary} image={p.images[0]} label={p.category.name} />
             ))}
           </div>
         )}

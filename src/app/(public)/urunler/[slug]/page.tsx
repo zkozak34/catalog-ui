@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: PageProps<"/urunler/[slug]
       <section className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2">
         <div className="space-y-3">
           <div className="bg-grid relative aspect-[4/3] border bg-secondary">
-            {p.images[0] && <Image src={p.images[0]} alt={p.name} fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />}
+            {p.images[0] && <Image src={p.images[0]} alt={p.name} fill preload sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />}
           </div>
           {p.images.length > 1 && (
             <div className="grid grid-cols-4 gap-3">
