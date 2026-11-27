@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
+export default async function PanelLayout({ children }: LayoutProps<"/mak-admin">) {
   await requireAdmin();
   const newCount = await db.inquiry.count({ where: { status: "NEW" } });
   return (

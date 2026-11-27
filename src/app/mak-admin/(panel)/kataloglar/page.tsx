@@ -12,7 +12,7 @@ export default async function CatalogsAdminPage() {
   const rows = await db.catalogPdf.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }], include: { _count: { select: { products: true } } } });
   return (
     <>
-      <AdminHeader title="PDF Kataloglar" text="Katalog PDF'lerini yükleyin ve yönetin" actionHref="/admin/kataloglar/yeni" actionLabel="Yeni katalog" />
+      <AdminHeader title="PDF Kataloglar" text="Katalog PDF'lerini yükleyin ve yönetin" actionHref="/mak-admin/kataloglar/yeni" actionLabel="Yeni katalog" />
       <div className="overflow-x-auto border bg-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-secondary text-left"><tr><th className="p-3">Başlık</th><th className="p-3">Boyut</th><th className="p-3">Ürün</th><th className="p-3">Durum</th><th className="p-3">Sıra</th><th className="p-3" /></tr></thead>
@@ -25,7 +25,7 @@ export default async function CatalogsAdminPage() {
                 <td className="p-3">{c.isActive ? "Yayında" : <span className="text-muted-foreground">Pasif</span>}</td>
                 <td className="p-3"><MoveButtons model="catalog" id={c.id} /></td>
                 <td className="p-3"><div className="flex justify-end gap-2">
-                  <Link href={`/admin/kataloglar/${c.id}`} className={buttonVariants({ variant: "outline" })}>Düzenle</Link>
+                  <Link href={`/mak-admin/kataloglar/${c.id}`} className={buttonVariants({ variant: "outline" })}>Düzenle</Link>
                   <DeleteButton action={deleteCatalog.bind(null, c.id)} message={`“${c.title}” kataloğu ve PDF dosyası silinsin mi?`} />
                 </div></td>
               </tr>

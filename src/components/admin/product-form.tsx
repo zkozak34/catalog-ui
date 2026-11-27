@@ -30,7 +30,7 @@ export function ProductForm({ id, initial, categories, catalogs }: {
       const res = await saveProduct(id, v);
       if (!res.ok) { toast.error(res.error); return; }
       toast.success("Ürün kaydedildi");
-      router.push("/admin/urunler");
+      router.push("/mak-admin/urunler");
       router.refresh();
     }),
   );

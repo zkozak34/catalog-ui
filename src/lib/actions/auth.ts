@@ -8,7 +8,7 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
     await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
-      redirectTo: "/admin",
+      redirectTo: "/mak-admin",
     });
     return null;
   } catch (e) {
@@ -18,5 +18,5 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
 }
 
 export async function logout() {
-  await signOut({ redirectTo: "/admin/login" });
+  await signOut({ redirectTo: "/mak-admin/login" });
 }

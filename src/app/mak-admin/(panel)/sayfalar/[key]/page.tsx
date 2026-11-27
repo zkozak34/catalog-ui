@@ -4,7 +4,7 @@ import { PageEditor } from "@/components/admin/page-editor";
 import { PAGE_SCHEMAS } from "@/lib/page-schemas";
 import { getPage } from "@/lib/site";
 
-export default async function EditPage({ params }: PageProps<"/admin/sayfalar/[key]">) {
+export default async function EditPage({ params }: PageProps<"/mak-admin/sayfalar/[key]">) {
   const { key } = await params;
   const schema = PAGE_SCHEMAS[key];
   if (!schema) notFound();

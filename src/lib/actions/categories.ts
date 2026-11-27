@@ -9,7 +9,7 @@ import { categorySchema, type CategoryInput } from "@/lib/validations/admin";
 import { toError, type ActionResult } from "./helpers";
 
 function refresh() {
-  revalidatePath("/admin/kategoriler");
+  revalidatePath("/mak-admin/kategoriler");
   revalidatePath("/urunler");
   revalidatePath("/");
 }

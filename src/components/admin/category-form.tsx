@@ -22,7 +22,7 @@ export function CategoryForm({ id, initial }: { id: string | null; initial: Cate
       const res = await saveCategory(id, v);
       if (!res.ok) { toast.error(res.error); return; }
       toast.success("Kategori kaydedildi");
-      router.push("/admin/kategoriler");
+      router.push("/mak-admin/kategoriler");
       router.refresh();
     }),
   );

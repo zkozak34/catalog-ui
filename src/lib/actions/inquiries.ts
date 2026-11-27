@@ -12,7 +12,7 @@ export async function setInquiryStatus(id: string, status: string): Promise<Acti
   try {
     await assertAdmin();
     await db.inquiry.update({ where: { id }, data: { status: statusSchema.parse(status) } });
-    revalidatePath("/admin", "layout");
+    revalidatePath("/mak-admin", "layout");
     return { ok: true };
   } catch (e) {
     return toError(e);
@@ -23,7 +23,7 @@ export async function deleteInquiry(id: string): Promise<ActionResult> {
   try {
     await assertAdmin();
     await db.inquiry.delete({ where: { id } });
-    revalidatePath("/admin", "layout");
+    revalidatePath("/mak-admin", "layout");
     return { ok: true };
   } catch (e) {
     return toError(e);

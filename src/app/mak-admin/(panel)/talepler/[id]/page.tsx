@@ -7,7 +7,7 @@ import { deleteInquiry } from "@/lib/actions/inquiries";
 import { db } from "@/lib/db";
 import { INQUIRY_TYPE_LABEL } from "@/lib/labels";
 
-export default async function InquiryDetailPage({ params }: PageProps<"/admin/talepler/[id]">) {
+export default async function InquiryDetailPage({ params }: PageProps<"/mak-admin/talepler/[id]">) {
   const { id } = await params;
   let i = await db.inquiry.findUnique({ where: { id }, include: { product: { select: { name: true, slug: true } } } });
   if (!i) notFound();
@@ -34,7 +34,7 @@ export default async function InquiryDetailPage({ params }: PageProps<"/admin/ta
         </dl>
         <div className="border bg-card p-4"><p className="eyebrow mb-2">Mesaj</p><p className="whitespace-pre-wrap text-sm leading-relaxed">{i.message}</p></div>
         <div><p className="eyebrow mb-2">Durum</p><InquiryStatusSelect id={i.id} status={i.status} /></div>
-        <DeleteButton action={deleteInquiry.bind(null, i.id)} redirectTo="/admin/talepler" message="Bu talep kalıcı olarak silinsin mi?" />
+        <DeleteButton action={deleteInquiry.bind(null, i.id)} redirectTo="/mak-admin/talepler" message="Bu talep kalıcı olarak silinsin mi?" />
       </div>
     </>
   );

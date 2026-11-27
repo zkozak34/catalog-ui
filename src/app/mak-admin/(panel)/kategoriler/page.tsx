@@ -11,7 +11,7 @@ export default async function CategoriesPage() {
   const rows = await db.category.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }], include: { _count: { select: { products: true } } } });
   return (
     <>
-      <AdminHeader title="Kategoriler" text="Ürün kategorilerini ekleyin, düzenleyin ve sıralayın" actionHref="/admin/kategoriler/yeni" actionLabel="Yeni kategori" />
+      <AdminHeader title="Kategoriler" text="Ürün kategorilerini ekleyin, düzenleyin ve sıralayın" actionHref="/mak-admin/kategoriler/yeni" actionLabel="Yeni kategori" />
       <div className="overflow-x-auto border bg-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-secondary text-left"><tr><th className="p-3">Ad</th><th className="p-3">Slug</th><th className="p-3">Ürün</th><th className="p-3">Durum</th><th className="p-3">Sıra</th><th className="p-3" /></tr></thead>
@@ -24,7 +24,7 @@ export default async function CategoriesPage() {
                 <td className="p-3">{c.isActive ? "Aktif" : <span className="text-muted-foreground">Pasif</span>}</td>
                 <td className="p-3"><MoveButtons model="category" id={c.id} /></td>
                 <td className="p-3"><div className="flex justify-end gap-2">
-                  <Link href={`/admin/kategoriler/${c.id}`} className={buttonVariants({ variant: "outline" })}>Düzenle</Link>
+                  <Link href={`/mak-admin/kategoriler/${c.id}`} className={buttonVariants({ variant: "outline" })}>Düzenle</Link>
                   <DeleteButton action={deleteCategory.bind(null, c.id)} message={`“${c.name}” kategorisi silinsin mi?`} />
                 </div></td>
               </tr>

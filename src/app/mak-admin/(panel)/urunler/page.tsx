@@ -12,7 +12,7 @@ export default async function ProductsAdminPage() {
   const rows = await db.product.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }], include: { category: true } });
   return (
     <>
-      <AdminHeader title="Ürünler" text="Ürünleri ekleyin, düzenleyin, yayınlayın" actionHref="/admin/urunler/yeni" actionLabel="Yeni ürün" />
+      <AdminHeader title="Ürünler" text="Ürünleri ekleyin, düzenleyin, yayınlayın" actionHref="/mak-admin/urunler/yeni" actionLabel="Yeni ürün" />
       <div className="overflow-x-auto border bg-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-secondary text-left"><tr><th className="p-3">Ürün</th><th className="p-3">Kategori</th><th className="p-3">Durum</th><th className="p-3">Sıra</th><th className="p-3" /></tr></thead>
@@ -27,7 +27,7 @@ export default async function ProductsAdminPage() {
                 <td className="p-3 whitespace-nowrap">{p.isPublished ? "Yayında" : <span className="text-muted-foreground">Taslak</span>}{p.isFeatured && <span className="ml-2 bg-primary px-1.5 py-0.5 font-mono text-[11px] text-white">Öne çıkan</span>}</td>
                 <td className="p-3"><MoveButtons model="product" id={p.id} /></td>
                 <td className="p-3"><div className="flex justify-end gap-2">
-                  <Link href={`/admin/urunler/${p.id}`} className={buttonVariants({ variant: "outline" })}>Düzenle</Link>
+                  <Link href={`/mak-admin/urunler/${p.id}`} className={buttonVariants({ variant: "outline" })}>Düzenle</Link>
                   <DeleteButton action={deleteProduct.bind(null, p.id)} message={`“${p.name}” silinsin mi?`} />
                 </div></td>
               </tr>

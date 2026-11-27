@@ -7,7 +7,7 @@ const db = new PrismaClient({
 });
 
 // Not: Metinlerin çoğu makpar-ltd.com'dan alınmıştır. Eksik alanlar yer tutucudur;
-// /admin üzerinden düzenlenebilir.
+// /mak-admin üzerinden düzenlenebilir.
 
 async function main() {
   await db.siteSetting.upsert({

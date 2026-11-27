@@ -3,7 +3,7 @@ import { AdminHeader } from "@/components/admin/page-header";
 import { CatalogForm } from "@/components/admin/catalog-form";
 import { db } from "@/lib/db";
 
-export default async function EditCatalogPage({ params }: PageProps<"/admin/kataloglar/[id]">) {
+export default async function EditCatalogPage({ params }: PageProps<"/mak-admin/kataloglar/[id]">) {
   const { id } = await params;
   const products = await db.product.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
   if (id === "yeni") {

@@ -8,7 +8,7 @@ import { catalogSchema, type CatalogInput } from "@/lib/validations/admin";
 import { toError, type ActionResult } from "./helpers";
 
 function refresh() {
-  revalidatePath("/admin/kataloglar");
+  revalidatePath("/mak-admin/kataloglar");
   revalidatePath("/katalog");
 }
 

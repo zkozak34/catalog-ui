@@ -24,7 +24,7 @@ export function CatalogForm({ id, initial, products }: { id: string | null; init
       const res = await saveCatalog(id, v);
       if (!res.ok) { toast.error(res.error); return; }
       toast.success("Katalog kaydedildi");
-      router.push("/admin/kataloglar");
+      router.push("/mak-admin/kataloglar");
       router.refresh();
     }),
   );

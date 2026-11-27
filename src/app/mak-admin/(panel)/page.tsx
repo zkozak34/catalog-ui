@@ -14,11 +14,11 @@ export default async function DashboardPage() {
     db.inquiry.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
   ]);
   const stats = [
-    { label: "Yeni talep", value: newInq, href: "/admin/talepler?durum=NEW", accent: true },
-    { label: "Toplam talep", value: totalInq, href: "/admin/talepler" },
-    { label: "Ürün (yayında)", value: `${published} / ${products}`, href: "/admin/urunler" },
-    { label: "Kategori", value: categories, href: "/admin/kategoriler" },
-    { label: "Aktif katalog", value: catalogs, href: "/admin/kataloglar" },
+    { label: "Yeni talep", value: newInq, href: "/mak-admin/talepler?durum=NEW", accent: true },
+    { label: "Toplam talep", value: totalInq, href: "/mak-admin/talepler" },
+    { label: "Ürün (yayında)", value: `${published} / ${products}`, href: "/mak-admin/urunler" },
+    { label: "Kategori", value: categories, href: "/mak-admin/kategoriler" },
+    { label: "Aktif katalog", value: catalogs, href: "/mak-admin/kataloglar" },
   ];
   return (
     <>
@@ -39,7 +39,7 @@ export default async function DashboardPage() {
         <ul className="divide-y border bg-card">
           {latest.map((i) => (
             <li key={i.id}>
-              <Link href={`/admin/talepler/${i.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-secondary">
+              <Link href={`/mak-admin/talepler/${i.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-secondary">
                 <span className="font-medium">{i.name} <span className="font-normal text-muted-foreground">· {INQUIRY_TYPE_LABEL[i.type]}</span></span>
                 <span className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
                   {i.createdAt.toLocaleDateString("tr-TR")}

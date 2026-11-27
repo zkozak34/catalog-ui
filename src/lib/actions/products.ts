@@ -9,7 +9,7 @@ import { productSchema, type ProductInput } from "@/lib/validations/admin";
 import { toError, type ActionResult } from "./helpers";
 
 function refresh() {
-  revalidatePath("/admin/urunler");
+  revalidatePath("/mak-admin/urunler");
   revalidatePath("/urunler");
   revalidatePath("/");
 }

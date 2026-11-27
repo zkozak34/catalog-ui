@@ -3,7 +3,7 @@ import { AdminHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
 import { db } from "@/lib/db";
 
-export default async function EditProductPage({ params }: PageProps<"/admin/urunler/[id]">) {
+export default async function EditProductPage({ params }: PageProps<"/mak-admin/urunler/[id]">) {
   const { id } = await params;
   const [categories, catalogs] = await Promise.all([
     db.category.findMany({ orderBy: { order: "asc" }, select: { id: true, name: true } }),

@@ -26,7 +26,7 @@ export async function moveItem(model: Model, id: string, dir: "up" | "down"): Pr
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       rows.map((r, idx) => (delegate as any).update({ where: { id: r.id }, data: { order: idx } })),
     );
-    revalidatePath("/admin", "layout");
+    revalidatePath("/mak-admin", "layout");
     revalidatePath("/urunler");
     revalidatePath("/katalog");
     revalidatePath("/");

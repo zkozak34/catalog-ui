@@ -3,7 +3,7 @@ import { AdminHeader } from "@/components/admin/page-header";
 import { CategoryForm } from "@/components/admin/category-form";
 import { db } from "@/lib/db";
 
-export default async function EditCategoryPage({ params }: PageProps<"/admin/kategoriler/[id]">) {
+export default async function EditCategoryPage({ params }: PageProps<"/mak-admin/kategoriler/[id]">) {
   const { id } = await params;
   if (id === "yeni") {
     const count = await db.category.count();

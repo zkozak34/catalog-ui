@@ -54,7 +54,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 // Sayfalar için: oturum yoksa girişe yönlendirir.
 export async function requireAdmin() {
   const session = await auth();
-  if (!session?.user) redirect("/admin/login");
+  if (!session?.user) redirect("/mak-admin/login");
   return session;
 }
 
