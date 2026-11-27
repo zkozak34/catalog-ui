@@ -3,12 +3,13 @@
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { clientIp, hit, isLimited } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { sendInquiryNotification } from "@/lib/mail";
 import { inquirySchema, type InquiryInput } from "@/lib/validations/inquiry";
 
 export type InquiryResult = { ok: true } | { ok: false; error: string };
 
-export async function submitInquiry(input: InquiryInput): Promise<InquiryResult> {
+export async function submitInquiry(input: InquiryInput, turnstileToken?: string | null): Promise<InquiryResult> {
   const parsed = inquirySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Geçersiz form" };
   const v = parsed.data;
@@ -24,6 +25,10 @@ export async function submitInquiry(input: InquiryInput): Promise<InquiryResult>
   }
   hit(ipKey, 10 * 60_000);
   hit("inquiry:global", 60 * 60_000);
+
+  if (!(await verifyTurnstile(turnstileToken, ip))) {
+    return { ok: false, error: "Güvenlik doğrulaması başarısız. Lütfen sayfayı yenileyip tekrar deneyin." };
+  }
 
   const product = v.productId
     ? await db.product.findUnique({ where: { id: v.productId }, select: { id: true, name: true } })

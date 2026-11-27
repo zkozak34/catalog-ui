@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { redirect } from "next/navigation";
 import { authConfig } from "./auth.config";
+import { verifyTurnstile } from "./turnstile";
 import { clientIp, hit, isLimited, reset } from "./rate-limit";
 
 const sha = (s: string) => createHash("sha256").update(s).digest();
@@ -23,7 +24,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
-      credentials: { email: {}, password: {} },
+      credentials: { email: {}, password: {}, turnstile: {} },
       async authorize(credentials, request) {
         const adminEmail = process.env.ADMIN_EMAIL;
         const adminPassword = process.env.ADMIN_PASSWORD;
@@ -33,6 +34,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const ip = clientIp(request.headers);
         const keys = loginKeys(ip, email);
         if (loginLimited(ip, email)) return null;
+        // Bot doğrulaması (Turnstile tanımlıysa); doğrudan uç nokta çağrılarını da kapsar
+        if (!(await verifyTurnstile(String(credentials?.turnstile ?? ""), ip))) {
+          hit(keys.ip, LOGIN_WINDOW);
+          return null;
+        }
         const ok = safeEqual(email, adminEmail.toLowerCase()) && safeEqual(password, adminPassword);
         if (!ok) {
           hit(keys.ip, LOGIN_WINDOW);

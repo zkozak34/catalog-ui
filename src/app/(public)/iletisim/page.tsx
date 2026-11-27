@@ -2,6 +2,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { InquiryForm } from "@/components/public/inquiry-form";
 import { PageHero } from "@/components/public/section-heading";
 import { db } from "@/lib/db";
+import { turnstileEnabled, turnstileSiteKey } from "@/lib/turnstile";
 import { getPage, getSettings } from "@/lib/site";
 
 export async function generateMetadata() {
@@ -33,6 +34,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/iletisim
         <div>
           <h2 className="mb-5 font-display text-2xl font-bold">{d.formTitle ?? "Bize yazın"}</h2>
           <InquiryForm
+            turnstileSiteKey={turnstileEnabled() ? turnstileSiteKey() : undefined}
             defaultType={quote ? "QUOTE" : "CONTACT"}
             defaultProductId={defaultProductId}
             products={products.map(({ id, name }) => ({ id, name }))}

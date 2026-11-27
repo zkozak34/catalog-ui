@@ -58,3 +58,11 @@ docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db s
 - **İletişim/teklif formu:** IP başına 10 dakikada 5, tüm site için saatte 100 talep. Ayrıca bot tuzağı (honeypot) alanı var.
 - İstemci IP'si, ters proxy'nin eklediği `X-Forwarded-For` değerinin **son** girdisinden alınır. Nginx'te `proxy_set_header X-Forwarded-For $remote_addr;` (veya `$proxy_add_x_forwarded_for`), Caddy'de varsayılan ayar yeterlidir. Uygulama proxy olmadan doğrudan internete açılırsa bu başlık sahtelenebilir.
 - Sayaçlar bellektedir: konteyner yeniden başlayınca sıfırlanır; tek konteyner için yeterlidir, birden fazla örnekte ortak bir depo (Redis) gerekir.
+
+### Cloudflare Turnstile (opsiyonel bot doğrulaması)
+
+`.env` içinde `TURNSTILE_SITE_KEY` ve `TURNSTILE_SECRET_KEY` doluysa iletişim formu ve admin girişi Turnstile ile korunur; boşsa kapalıdır.
+
+1. Cloudflare panelinde Turnstile → Site ekle; alan adı olarak sitenizin domain'ini girin.
+2. Site key ve secret key'i `.env`'e yazın, konteyneri yeniden başlatın (`up -d`). Anahtarlar çalışma zamanında okunur, yeniden build gerekmez.
+3. Yerel denemede Cloudflare'in test anahtarları: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA` (her zaman geçer).

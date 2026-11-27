@@ -14,6 +14,7 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
     await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
+      turnstile: formData.get("turnstile"),
       redirectTo: "/mak-admin",
     });
     return null;

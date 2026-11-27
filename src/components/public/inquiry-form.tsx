@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Turnstile } from "@/components/turnstile";
 import { formatPhoneTR } from "@/lib/phone";
 import { submitInquiry } from "@/lib/actions/inquiry";
 import { inquirySchema, type InquiryInput } from "@/lib/validations/inquiry";
@@ -18,9 +19,12 @@ type Props = {
   defaultProductId?: string;
   products: { id: string; name: string }[];
   successText: string;
+  turnstileSiteKey?: string;
 };
 
-export function InquiryForm({ defaultType, defaultProductId, products, successText }: Props) {
+export function InquiryForm({ defaultType, defaultProductId, products, successText, turnstileSiteKey }: Props) {
+  const [token, setToken] = useState<string | null>(null);
+  const [resetSignal, setResetSignal] = useState(0);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -43,10 +47,11 @@ export function InquiryForm({ defaultType, defaultProductId, products, successTe
 
   const onSubmit = handleSubmit((values) => {
     setError(null);
+    if (turnstileSiteKey && !token) { setError("Lütfen güvenlik doğrulamasını tamamlayın."); return; }
     start(async () => {
-      const res = await submitInquiry(values);
+      const res = await submitInquiry(values, token);
       if (res.ok) setDone(true);
-      else setError(res.error);
+      else { setError(res.error); setResetSignal((n) => n + 1); }
     });
   });
 
@@ -107,6 +112,8 @@ export function InquiryForm({ defaultType, defaultProductId, products, successTe
       <div className="absolute -left-[9999px]" aria-hidden="true">
         <label>Web sitesi<input tabIndex={-1} autoComplete="off" {...register("website")} /></label>
       </div>
+
+      {turnstileSiteKey && <Turnstile siteKey={turnstileSiteKey} onToken={setToken} resetSignal={resetSignal} />}
 
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
       <Button type="submit" size="lg" disabled={pending}>{pending ? "Gönderiliyor…" : "Gönder"}</Button>
