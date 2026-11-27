@@ -1,0 +1,23 @@
+# Yerel geliştirme için PostgreSQL servisi.
+# Bağlantı: postgresql://postgres:password@localhost:5432/makpar_db?schema=public
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: makpar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-makpar_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - makpar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-makpar_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  makpar_pgdata:
