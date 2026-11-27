@@ -78,8 +78,8 @@ export function InquiryForm({ defaultType, defaultProductId, products, successTe
       <div className="grid gap-5 sm:grid-cols-2">
         <div className={field}><Label htmlFor="name">Ad Soyad *</Label><Input id="name" autoComplete="name" {...register("name")} />{err(errors.name?.message)}</div>
         <div className={field}><Label htmlFor="company">Firma</Label><Input id="company" autoComplete="organization" {...register("company")} /></div>
-        <div className={field}><Label htmlFor="email">E-posta</Label><Input id="email" type="email" autoComplete="email" {...register("email")} />{err(errors.email?.message)}</div>
-        <div className={field}><Label htmlFor="phone">Telefon</Label><Controller control={control} name="phone" render={({ field: f }) => (
+        <div className={field}><Label htmlFor="email">E-posta *</Label><Input id="email" type="email" autoComplete="email" {...register("email")} />{err(errors.email?.message)}</div>
+        <div className={field}><Label htmlFor="phone">Telefon *</Label><Controller control={control} name="phone" render={({ field: f }) => (
           <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+90 (5XX) XXX XX XX" value={f.value ?? ""} onBlur={f.onBlur} ref={f.ref}
             onChange={(e) => f.onChange(formatPhoneTR(e.target.value) === "+90 " ? "" : formatPhoneTR(e.target.value))} />
         )} />{err(errors.phone?.message)}</div>
