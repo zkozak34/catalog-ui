@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Menu, Search } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Search } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { NAV } from "@/lib/site";
 import { Logo } from "./logo";
+import { MobileMenu } from "./mobile-menu";
 
 export function Header({ companyName }: { companyName: string }) {
   return (
@@ -31,26 +31,7 @@ export function Header({ companyName }: { companyName: string }) {
             </button>
           </form>
           <Link href="/iletisim?konu=teklif" className={buttonVariants({className: "hidden sm:inline-flex"})}>Teklif Al</Link>
-          <Sheet>
-            <SheetTrigger render={<Button variant="outline" size="icon" className="lg:hidden" aria-label="Menüyü aç" />}>
-              <Menu className="size-5" />
-            </SheetTrigger>
-            <SheetContent side="right" className="w-80 bg-background">
-              <SheetTitle className="sr-only">Menü</SheetTitle>
-              <form action="/urunler" className="mt-10 flex border bg-card">
-                <input name="q" type="search" placeholder="Ürün ara…" className="h-10 flex-1 bg-transparent px-3 text-sm outline-none" />
-                <button type="submit" aria-label="Ara" className="grid size-10 place-items-center"><Search className="size-4" /></button>
-              </form>
-              <nav className="mt-4 flex flex-col" aria-label="Mobil menü">
-                {NAV.map((n) => (
-                  <Link key={n.href} href={n.href} className="border-b py-3 font-display text-lg font-medium">
-                    {n.label}
-                  </Link>
-                ))}
-              </nav>
-              <Link href="/iletisim?konu=teklif" className={buttonVariants({className: "mx-4 mt-6"})}>Teklif Al</Link>
-            </SheetContent>
-          </Sheet>
+          <MobileMenu nav={NAV} />
         </div>
       </div>
     </header>
