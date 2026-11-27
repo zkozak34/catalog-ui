@@ -32,7 +32,7 @@ export function InquiryForm({ defaultType, defaultProductId, products, successTe
     register, handleSubmit, control, setValue, formState: { errors },
   } = useForm<InquiryInput>({
     resolver: zodResolver(inquirySchema),
-    defaultValues: { type: defaultType, name: "", email: "", phone: "", company: "", message: "", productId: defaultProductId ?? "", website: "" },
+    defaultValues: { type: defaultType, name: "", email: "", phone: "", company: "", message: "", productIds: defaultProductId ? [defaultProductId] : [], website: "" },
   });
   const type = useWatch({ control, name: "type" });
 
@@ -87,18 +87,24 @@ export function InquiryForm({ defaultType, defaultProductId, products, successTe
 
       {type === "QUOTE" && products.length > 0 && (
         <div className={field}>
-          <Label htmlFor="productId">İlgilendiğiniz ürün</Label>
-          <Controller control={control} name="productId" render={({ field: f }) => (
+          <Label htmlFor="productIds">İlgilendiğiniz ürünler</Label>
+          <Controller control={control} name="productIds" render={({ field: f }) => (
             <Select
-              value={f.value || "none"}
-              onValueChange={(v) => f.onChange(!v || v === "none" ? "" : v)}
-              items={[{ value: "none", label: "Seçiniz (opsiyonel)" }, ...products.map((p) => ({ value: p.id, label: p.name }))]}
+              multiple
+              value={f.value ?? []}
+              onValueChange={(v) => f.onChange(v)}
+              items={products.map((p) => ({ value: p.id, label: p.name }))}
             >
-              <SelectTrigger id="productId" className="w-full">
-                <SelectValue />
+              <SelectTrigger id="productIds" className="w-full">
+                <SelectValue placeholder="Ürün seçin (birden fazla seçebilirsiniz)">
+                  {(v: string[]) => {
+                    if (!v?.length) return "Ürün seçin (birden fazla seçebilirsiniz)";
+                    const names = v.map((id) => products.find((p) => p.id === id)?.name).filter(Boolean);
+                    return names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ");
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">Seçiniz (opsiyonel)</SelectItem>
                 {products.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
               </SelectContent>
             </Select>

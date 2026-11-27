@@ -108,8 +108,7 @@ model Inquiry {
   phone     String?
   company   String?
   message   String
-  productId String?
-  product   Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  products  Product[]
   status    InquiryStatus @default(NEW)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt

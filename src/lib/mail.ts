@@ -15,7 +15,7 @@ export async function sendInquiryNotification(i: {
   phone?: string | null;
   company?: string | null;
   message: string;
-  productName?: string | null;
+  productNames?: string[];
 }) {
   if (!isMailConfigured()) return;
   try {
@@ -31,7 +31,7 @@ export async function sendInquiryNotification(i: {
       ["E-posta", i.email],
       ["Telefon", i.phone],
       ["Firma", i.company],
-      ["Ürün", i.productName],
+      ["Ürünler", i.productNames?.join(", ")],
     ];
     const html =
       `<h2>${label}</h2><table cellpadding="6">` +

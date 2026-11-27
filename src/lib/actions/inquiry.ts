@@ -30,9 +30,10 @@ export async function submitInquiry(input: InquiryInput, turnstileToken?: string
     return { ok: false, error: "Güvenlik doğrulaması başarısız. Lütfen sayfayı yenileyip tekrar deneyin." };
   }
 
-  const product = v.productId
-    ? await db.product.findUnique({ where: { id: v.productId }, select: { id: true, name: true } })
-    : null;
+  const productIds = v.productIds ?? [];
+  const products = productIds.length
+    ? await db.product.findMany({ where: { id: { in: productIds } }, select: { id: true, name: true } })
+    : [];
 
   await db.inquiry.create({
     data: {
@@ -42,11 +43,11 @@ export async function submitInquiry(input: InquiryInput, turnstileToken?: string
       phone: v.phone || null,
       company: v.company || null,
       message: v.message,
-      productId: product?.id ?? null,
+      products: { connect: products.map((p) => ({ id: p.id })) },
     },
   });
 
   // Bildirim hatası talebi etkilemez
-  await sendInquiryNotification({ ...v, productName: product?.name });
+  await sendInquiryNotification({ ...v, productNames: products.map((p) => p.name) });
   return { ok: true };
 }

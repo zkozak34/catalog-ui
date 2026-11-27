@@ -9,7 +9,7 @@ import { INQUIRY_TYPE_LABEL } from "@/lib/labels";
 
 export default async function InquiryDetailPage({ params }: PageProps<"/mak-admin/talepler/[id]">) {
   const { id } = await params;
-  let i = await db.inquiry.findUnique({ where: { id }, include: { product: { select: { name: true, slug: true } } } });
+  let i = await db.inquiry.findUnique({ where: { id }, include: { products: { select: { name: true, slug: true } } } });
   if (!i) notFound();
   // Açılan yeni talep otomatik "okundu" olur
   if (i.status === "NEW") i = { ...i, ...(await db.inquiry.update({ where: { id }, data: { status: "READ" }, select: { status: true } })) };
@@ -20,7 +20,7 @@ export default async function InquiryDetailPage({ params }: PageProps<"/mak-admi
     ["E-posta", i.email ? <a className="text-primary" href={`mailto:${i.email}`}>{i.email}</a> : "—"],
     ["Telefon", i.phone ? <a className="text-primary" href={`tel:${i.phone}`}>{i.phone}</a> : "—"],
     ["Firma", i.company || "—"],
-    ["Ürün", i.product ? <Link className="text-primary" href={`/urunler/${i.product.slug}`}>{i.product.name}</Link> : "—"],
+    ["Ürünler", i.products.length ? <ul className="space-y-1">{i.products.map((p) => <li key={p.slug}><Link className="text-primary" href={`/urunler/${p.slug}`}>{p.name}</Link></li>)}</ul> : "—"],
     ["Tarih", i.createdAt.toLocaleString("tr-TR")],
   ];
   return (

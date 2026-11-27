@@ -8,7 +8,7 @@ export const metadata = { title: "Talepler" };
 export default async function InquiriesPage({ searchParams }: PageProps<"/mak-admin/talepler">) {
   const sp = await searchParams;
   const durum = typeof sp.durum === "string" && sp.durum in INQUIRY_STATUS_LABEL ? (sp.durum as keyof typeof INQUIRY_STATUS_LABEL) : undefined;
-  const rows = await db.inquiry.findMany({ where: durum ? { status: durum } : {}, orderBy: { createdAt: "desc" }, take: 200, include: { product: { select: { name: true } } } });
+  const rows = await db.inquiry.findMany({ where: durum ? { status: durum } : {}, orderBy: { createdAt: "desc" }, take: 200, include: { products: { select: { name: true } } } });
   const chip = (active: boolean) => `border px-3 py-1.5 text-sm ${active ? "border-[#16181b] bg-[#16181b] text-white" : "bg-card hover:border-primary"}`;
   return (
     <>
@@ -21,13 +21,13 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/mak-ad
       </div>
       <div className="overflow-x-auto border bg-card">
         <table className="w-full text-sm">
-          <thead className="border-b bg-secondary text-left"><tr><th className="p-3">Gönderen</th><th className="p-3">Tür</th><th className="p-3">Ürün</th><th className="p-3">Tarih</th><th className="p-3">Durum</th></tr></thead>
+          <thead className="border-b bg-secondary text-left"><tr><th className="p-3">Gönderen</th><th className="p-3">Tür</th><th className="p-3">Ürünler</th><th className="p-3">Tarih</th><th className="p-3">Durum</th></tr></thead>
           <tbody className="divide-y">
             {rows.map((i) => (
               <tr key={i.id} className="hover:bg-secondary">
                 <td className="p-3"><Link href={`/mak-admin/talepler/${i.id}`} className={`block ${i.status === "NEW" ? "font-semibold" : ""}`}>{i.name}<span className="block text-xs font-normal text-muted-foreground">{i.email || i.phone}</span></Link></td>
                 <td className="p-3">{INQUIRY_TYPE_LABEL[i.type]}</td>
-                <td className="p-3">{i.product?.name ?? "—"}</td>
+                <td className="p-3">{i.products.length ? i.products.map((p) => p.name).join(", ") : "—"}</td>
                 <td className="p-3 font-mono text-xs whitespace-nowrap">{i.createdAt.toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</td>
                 <td className="p-3"><span className={i.status === "NEW" ? "bg-primary px-1.5 py-0.5 text-xs text-white" : "border px-1.5 py-0.5 text-xs"}>{INQUIRY_STATUS_LABEL[i.status]}</span></td>
               </tr>
