@@ -8,10 +8,11 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { saveProduct } from "@/lib/actions/products";
 import { productSchema, type ProductInput } from "@/lib/validations/admin";
-import { CheckList, Field, ImageUploader, selectClass, Toggle } from "./ui";
+import { CheckList, Field, ImageUploader, Toggle } from "./ui";
 
 export function ProductForm({ id, initial, categories, catalogs }: {
   id: string | null;
@@ -40,10 +41,20 @@ export function ProductForm({ id, initial, categories, catalogs }: {
         <Field label="Ürün adı *" error={errors.name?.message} htmlFor="name"><Input id="name" {...register("name")} /></Field>
         <Field label="Slug" error={errors.slug?.message} hint="Boş bırakılırsa addan üretilir" htmlFor="slug"><Input id="slug" {...register("slug")} /></Field>
         <Field label="Kategori *" error={errors.categoryId?.message} htmlFor="categoryId">
-          <select id="categoryId" className={selectClass} {...register("categoryId")}>
-            <option value="">Seçiniz</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <Controller control={control} name="categoryId" render={({ field }) => (
+            <Select
+              value={field.value || null}
+              onValueChange={(v) => field.onChange(v ?? "")}
+              items={categories.map((c) => ({ value: c.id, label: c.name }))}
+            >
+              <SelectTrigger id="categoryId" className="w-full" aria-invalid={!!errors.categoryId}>
+                <SelectValue placeholder="Seçiniz" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )} />
         </Field>
         <Field label="Sıra" error={errors.order?.message} htmlFor="order"><Input id="order" type="number" {...register("order", { valueAsNumber: true })} /></Field>
       </div>
