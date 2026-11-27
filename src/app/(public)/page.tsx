@@ -25,7 +25,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Split hero */}
-      <section className="grid min-h-[34rem] transition-[grid-template-columns] duration-500 md:grid-cols-2 md:has-[.pl:hover]:grid-cols-[1.25fr_1fr] md:has-[.pr:hover]:grid-cols-[1fr_1.25fr]">
+      <section className="grid min-h-[34rem] transition-[grid-template-columns] duration-500 ease-out motion-reduce:transition-none md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:has-[.pl:hover]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:has-[.pr:hover]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         {left && (
           <div className="pl bg-grid relative flex flex-col justify-end border-b p-6 sm:p-10 md:border-b-0 md:border-r lg:p-14">
             <p className="eyebrow mb-5 flex items-center gap-2"><span className="inline-block h-px w-6 bg-primary" />{left.eyebrow}</p>
