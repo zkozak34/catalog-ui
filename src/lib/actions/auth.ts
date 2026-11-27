@@ -1,9 +1,15 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { signIn, signOut } from "@/lib/auth";
+import { headers } from "next/headers";
+import { loginLimited, signIn, signOut } from "@/lib/auth";
+import { clientIp } from "@/lib/rate-limit";
 
 export async function login(_prev: string | null, formData: FormData): Promise<string | null> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (loginLimited(clientIp(await headers()), email)) {
+    return "Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin.";
+  }
   try {
     await signIn("credentials", {
       email: formData.get("email"),

@@ -51,3 +51,10 @@ docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db s
 - `NEXT_PUBLIC_SITE_URL` build sırasında koda gömülür; değiştirirseniz `--build` ile yeniden derleyin.
 - Veriler `makpar_pgdata` (veritabanı) ve `makpar_uploads` (görsel/PDF) volume'larında kalır. Güncelleme: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
 - Yedek: `docker compose -f docker-compose.prod.yml exec db pg_dump -U postgres makpar_db > yedek.sql` ve `makpar_uploads` volume'u.
+
+## Brute-force ve spam koruması
+
+- **Admin girişi:** Hatalı denemeler IP başına 15 dakikada 8, e-posta başına 10 ile sınırlı. Limit aşılınca doğru şifre de reddedilir. Koruma Auth.js uç noktasında da geçerlidir.
+- **İletişim/teklif formu:** IP başına 10 dakikada 5, tüm site için saatte 100 talep. Ayrıca bot tuzağı (honeypot) alanı var.
+- İstemci IP'si, ters proxy'nin eklediği `X-Forwarded-For` değerinin **son** girdisinden alınır. Nginx'te `proxy_set_header X-Forwarded-For $remote_addr;` (veya `$proxy_add_x_forwarded_for`), Caddy'de varsayılan ayar yeterlidir. Uygulama proxy olmadan doğrudan internete açılırsa bu başlık sahtelenebilir.
+- Sayaçlar bellektedir: konteyner yeniden başlayınca sıfırlanır; tek konteyner için yeterlidir, birden fazla örnekte ortak bir depo (Redis) gerekir.

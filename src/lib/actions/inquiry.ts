@@ -1,6 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { clientIp, hit, isLimited } from "@/lib/rate-limit";
 import { sendInquiryNotification } from "@/lib/mail";
 import { inquirySchema, type InquiryInput } from "@/lib/validations/inquiry";
 
@@ -13,6 +15,15 @@ export async function submitInquiry(input: InquiryInput): Promise<InquiryResult>
 
   // Bot tuzağı doluysa başarılıymış gibi davran, kaydetme
   if (v.website) return { ok: true };
+
+  // Spam / seçici DDoS koruması: IP başına 10 dakikada 5, tüm site için saatte 100 talep
+  const ip = clientIp(await headers());
+  const ipKey = `inquiry:ip:${ip}`;
+  if (isLimited(ipKey, 5, 10 * 60_000) || isLimited("inquiry:global", 100, 60 * 60_000)) {
+    return { ok: false, error: "Çok fazla talep gönderdiniz. Lütfen biraz sonra tekrar deneyin." };
+  }
+  hit(ipKey, 10 * 60_000);
+  hit("inquiry:global", 60 * 60_000);
 
   const product = v.productId
     ? await db.product.findUnique({ where: { id: v.productId }, select: { id: true, name: true } })
