@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Bağımlılıklar ----
-FROM node:24-alpine AS deps
+FROM node:26-alpine AS deps
 RUN apk add --no-cache libc6-compat && npm install -g pnpm@12.23.0
 WORKDIR /app
 # postinstall `prisma generate` çalıştırır; şema ve config bu yüzden önce kopyalanır
@@ -24,13 +24,7 @@ FROM builder AS tools
 CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
 # ---- Çalıştırma ----
-FROM node:24-alpine AS runner
-# Güvenlik: paketleri güncelle; çalışma zamanında gerekmeyen npm/yarn/corepack'i kaldır
-# (CVE taramalarında en sık bunların gömülü bağımlılıkları çıkar)
-RUN apk upgrade --no-cache && apk add --no-cache libc6-compat \
-    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
-       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn* /opt/yarn* \
-       /usr/local/include/node
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
