@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { submitInquiry } from "@/lib/actions/inquiry";
 import { inquirySchema, type InquiryInput } from "@/lib/validations/inquiry";
@@ -78,10 +79,21 @@ export function InquiryForm({ defaultType, defaultProductId, products, successTe
       {type === "QUOTE" && products.length > 0 && (
         <div className={field}>
           <Label htmlFor="productId">İlgilendiğiniz ürün</Label>
-          <select id="productId" {...register("productId")} className="h-9 w-full border border-input bg-transparent px-3 text-sm">
-            <option value="">Seçiniz (opsiyonel)</option>
-            {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
+          <Controller control={control} name="productId" render={({ field: f }) => (
+            <Select
+              value={f.value || "none"}
+              onValueChange={(v) => f.onChange(!v || v === "none" ? "" : v)}
+              items={[{ value: "none", label: "Seçiniz (opsiyonel)" }, ...products.map((p) => ({ value: p.id, label: p.name }))]}
+            >
+              <SelectTrigger id="productId" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Seçiniz (opsiyonel)</SelectItem>
+                {products.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )} />
         </div>
       )}
 
