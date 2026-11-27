@@ -1,0 +1,118 @@
+// MAKPAR veri modeli
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Site geneli ayarlar (tek satır, id = "main")
+model SiteSetting {
+  id             String   @id @default("main")
+  companyName    String
+  tagline        String?
+  phones         String[]
+  email          String?
+  address        String?
+  mapLat         Float?
+  mapLng         Float?
+  mapEmbedUrl    String?
+  whatsappNumber String?
+  whatsappText   String?
+  socialLinks    Json     @default("{}")
+  seoTitle       String?
+  seoDescription String?
+  updatedAt      DateTime @updatedAt
+}
+
+// Sayfa içerikleri: key = home | about | catalog | contact
+model PageContent {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  title          String
+  data           Json     @default("{}")
+  seoTitle       String?
+  seoDescription String?
+  updatedAt      DateTime @updatedAt
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  order       Int       @default(0)
+  isActive    Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  categoryId  String
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  summary     String?
+  description String?
+  // Teknik özellikler: [{ "key": "Malzeme", "value": "ABS" }]
+  specs       Json         @default("[]")
+  images      String[]
+  isFeatured  Boolean      @default(false)
+  isPublished Boolean      @default(true)
+  order       Int          @default(0)
+  catalogs    CatalogPdf[]
+  inquiries   Inquiry[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([categoryId])
+}
+
+model CatalogPdf {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  coverUrl    String?
+  fileUrl     String
+  fileSize    Int?
+  pageCount   Int?
+  order       Int       @default(0)
+  isActive    Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+enum InquiryType {
+  CONTACT
+  QUOTE
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  REVIEWED
+  REPLIED
+}
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  type      InquiryType   @default(CONTACT)
+  name      String
+  email     String?
+  phone     String?
+  company   String?
+  message   String
+  productId String?
+  product   Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  status    InquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
