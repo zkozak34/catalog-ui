@@ -8,6 +8,8 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"] 
 const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin", "latin-ext"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin", "latin-ext"] });
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   const title = s?.seoTitle ?? "MAKPAR Limited Şirketi";

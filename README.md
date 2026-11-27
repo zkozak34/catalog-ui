@@ -34,3 +34,20 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Docker ile sunucu dağıtımı
+
+`docker-compose.prod.yml` üç servis çalıştırır: `db` (PostgreSQL), `migrate` (migration'ları uygulayıp çıkar) ve `app` (Next.js, standalone çıktı).
+
+```bash
+cp .env.example .env   # POSTGRES_PASSWORD, AUTH_SECRET, ADMIN_*, NEXT_PUBLIC_SITE_URL değerlerini doldurun
+docker compose -f docker-compose.prod.yml up -d --build
+
+# İlk kurulumda örnek içerik (isteğe bağlı, mevcut kayıtların üzerine yazmaz)
+docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db seed
+```
+
+- Uygulama yalnızca `127.0.0.1:${APP_PORT}` üzerinden açılır. HTTPS için Nginx/Caddy gibi bir ters proxy ile `APP_PORT`'a yönlendirin.
+- `NEXT_PUBLIC_SITE_URL` build sırasında koda gömülür; değiştirirseniz `--build` ile yeniden derleyin.
+- Veriler `makpar_pgdata` (veritabanı) ve `makpar_uploads` (görsel/PDF) volume'larında kalır. Güncelleme: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
+- Yedek: `docker compose -f docker-compose.prod.yml exec db pg_dump -U postgres makpar_db > yedek.sql` ve `makpar_uploads` volume'u.

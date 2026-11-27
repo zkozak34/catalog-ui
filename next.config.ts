@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Docker imajı için minimal, bağımsız çıktı
+  output: "standalone",
   async headers() {
     return [
       {

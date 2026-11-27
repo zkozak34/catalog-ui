@@ -1,0 +1,68 @@
+# Sunucu (production) dağıtımı.
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Gerekli değişkenler .env dosyasından okunur (bkz. .env.example).
+# Uygulama yalnızca 127.0.0.1'e açılır; HTTPS için önüne Nginx/Caddy gibi bir ters proxy koyun.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}
+      POSTGRES_DB: ${POSTGRES_DB:-makpar_db}
+    volumes:
+      - makpar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-makpar_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Migration'ları uygular ve çıkar. Seed için:
+  #   docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db seed
+  migrate:
+    build:
+      context: .
+      target: tools
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-makpar_db}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?NEXT_PUBLIC_SITE_URL gerekli}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-makpar_db}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET gerekli}
+      AUTH_TRUST_HOST: "true"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL gerekli}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD gerekli}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      NOTIFY_EMAIL: ${NOTIFY_EMAIL:-}
+      MAX_IMAGE_MB: ${MAX_IMAGE_MB:-5}
+      MAX_PDF_MB: ${MAX_PDF_MB:-25}
+    volumes:
+      - makpar_uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  makpar_pgdata:
+  makpar_uploads:
