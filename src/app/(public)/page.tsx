@@ -25,9 +25,9 @@ export default async function HomePage() {
   return (
     <>
       {/* Split hero */}
-      <section className="grid min-h-[34rem] transition-[grid-template-columns] duration-500 ease-out motion-reduce:transition-none md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:has-[.pl:hover]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:has-[.pr:hover]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <section className="group/hero flex min-h-[34rem] flex-col md:flex-row">
         {left && (
-          <div className="pl bg-grid relative flex flex-col justify-end border-b p-6 sm:p-10 md:border-b-0 md:border-r lg:p-14">
+          <div className="pl bg-grid relative flex flex-col md:min-w-0 md:grow md:basis-0 md:transition-[flex-grow] md:duration-700 md:ease-in-out md:hover:grow-[1.3] md:group-has-[.pr:hover]/hero:grow-[0.77] motion-reduce:transition-none justify-end border-b p-6 sm:p-10 md:border-b-0 md:border-r lg:p-14">
             <p className="eyebrow mb-5 flex items-center gap-2"><span className="inline-block h-px w-6 bg-primary" />{left.eyebrow}</p>
             <h1 className="font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{left.title}</h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground">{left.text}</p>
@@ -35,7 +35,7 @@ export default async function HomePage() {
           </div>
         )}
         {right && (
-          <div className="pr relative flex flex-col justify-end bg-[#16181b] p-6 text-white sm:p-10 lg:p-14">
+          <div className="pr relative flex flex-col md:min-w-0 md:grow md:basis-0 md:transition-[flex-grow] md:duration-700 md:ease-in-out md:hover:grow-[1.3] md:group-has-[.pl:hover]/hero:grow-[0.77] motion-reduce:transition-none justify-end bg-[#16181b] p-6 text-white sm:p-10 lg:p-14">
             <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:32px_32px]" />
             <p className="relative mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-white/60"><span className="inline-block h-px w-6 bg-primary" />{right.eyebrow}</p>
             <h2 className="relative font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{right.title}</h2>
