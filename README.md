@@ -80,3 +80,12 @@ docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db s
 Ürün formunda maliyet, KDV hariç ve KDV dahil satış fiyatı, KDV oranı ve para birimi girilebilir; KDV hariç/dahil alanları oran üzerinden birbirini otomatik günceller, maliyet girilince brüt kâr gösterilir. Fiyatlar sitede hiçbir yerde gösterilmez.
 
 Güvenlik: `src/lib/db.ts` içinde Prisma istemcisi fiyat alanlarını varsayılan olarak **hiçbir sorguda döndürmez** (`omit`). Yalnızca yönetim paneli ürün düzenleme sorgusu `PRODUCT_PRICE_FIELDS_VISIBLE` ile bunları açıkça ister. Yeni bir yönetim sorgusu fiyat gerektiriyorsa aynı şekilde `omit: { ...PRODUCT_PRICE_FIELDS_VISIBLE }` verin.
+
+## Satış modülü (yalnızca admin)
+
+`/mak-admin/satislar`: müşteri seçilerek satış kaydı oluşturulur. Satır başına ürün seçilebilir (ad, KDV hariç birim fiyat ve KDV oranı ürün kartından gelir) veya serbest satır eklenir; adet, birim fiyat, KDV ve iskonto serbestçe değiştirilebilir. Durum: Beklemede / Ödendi / İptal. Satış no otomatik: `MKP-YYYY-NNNN`.
+
+- Toplamlar tamsayı kuruş üzerinden hesaplanır (`src/lib/sales.ts`); form ve sunucu aynı fonksiyonu kullanır, sunucu formdan gelen toplamlara güvenmez.
+- Müşteri bilgileri satışta kopya olarak saklanır; müşteri sonradan değişse veya silinse bile eski satış ve fatura çıktısı bozulmaz. Ürün silinirse satır adı ve fiyatı korunur.
+- **Fatura çıktısı:** satış listesindeki "Fatura" butonu `/mak-admin/fatura/<id>` sayfasını açar; "Yazdır / PDF kaydet" ile A4 olarak yazdırılır veya PDF'e kaydedilir. Satıcı bilgileri (adres, vergi dairesi/no) Site Ayarları'ndan gelir.
+- Bu çıktı **resmi fatura değildir**; mali değeri olan e-Fatura/e-Arşiv için GİB'e kayıtlı bir entegratör gerekir. Çıktının altındaki uyarı satırı bunu belirtir.
