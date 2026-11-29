@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -78,8 +79,12 @@ export function SaleForm({ id, number, initial, customers, products }: {
               )} />
             </Field>
           </div>
-          <Field label="Satış tarihi *" error={errors.date?.message} htmlFor="date"><Input id="date" type="date" {...register("date")} /></Field>
-          <Field label="Vade tarihi" error={errors.dueDate?.message} htmlFor="dueDate"><Input id="dueDate" type="date" {...register("dueDate")} /></Field>
+          <Field label="Satış tarihi *" error={errors.date?.message} htmlFor="date">
+            <Controller control={control} name="date" render={({ field }) => <DatePicker id="date" value={field.value} onChange={field.onChange} aria-invalid={!!errors.date} />} />
+          </Field>
+          <Field label="Vade tarihi" error={errors.dueDate?.message} htmlFor="dueDate">
+            <Controller control={control} name="dueDate" render={({ field }) => <DatePicker id="dueDate" value={field.value} onChange={field.onChange} placeholder="Vade yok" clearable aria-invalid={!!errors.dueDate} />} />
+          </Field>
           <Field label="Para birimi" htmlFor="currency">
             <Controller control={control} name="currency" render={({ field }) => (
               <Select value={field.value} onValueChange={(v) => v && field.onChange(v)} items={CURRENCIES}>
