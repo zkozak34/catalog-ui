@@ -8,6 +8,8 @@ import { slugify } from "@/lib/utils";
 import { productSchema, type ProductInput } from "@/lib/validations/admin";
 import { toError, type ActionResult } from "./helpers";
 
+const price = (s: string) => (s ? s.replace(",", ".") : null);
+
 function refresh() {
   revalidatePath("/mak-admin/urunler");
   revalidatePath("/urunler");
@@ -31,6 +33,11 @@ export async function saveProduct(id: string | null, input: ProductInput): Promi
       isFeatured: v.isFeatured,
       isPublished: v.isPublished,
       order: v.order,
+      costPrice: price(v.costPrice),
+      priceExclVat: price(v.priceExclVat),
+      priceInclVat: price(v.priceInclVat),
+      vatRate: v.vatRate,
+      currency: v.currency,
       catalogs: { set: v.catalogIds.map((cid) => ({ id: cid })) },
     };
     if (!data.slug) return { ok: false, error: "Geçerli bir slug üretilemedi." };

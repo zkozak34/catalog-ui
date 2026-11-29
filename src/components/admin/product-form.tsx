@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -14,6 +14,10 @@ import { saveProduct } from "@/lib/actions/products";
 import { productSchema, type ProductInput } from "@/lib/validations/admin";
 import { CheckList, Field, ImageUploader, Toggle } from "./ui";
 
+const toNum = (s: string) => (s ? Number(s.replace(",", ".")) : NaN);
+const fmt = (n: number) => (Number.isFinite(n) ? (Math.round(n * 100) / 100).toFixed(2) : "");
+const CURRENCY_LABEL = { TRY: "₺ TRY", EUR: "€ EUR", USD: "$ USD" } as const;
+
 export function ProductForm({ id, initial, categories, catalogs }: {
   id: string | null;
   initial: ProductInput;
@@ -22,8 +26,18 @@ export function ProductForm({ id, initial, categories, catalogs }: {
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const { register, control, handleSubmit, formState: { errors } } = useForm<ProductInput>({ resolver: zodResolver(productSchema), defaultValues: initial });
+  const { register, control, handleSubmit, setValue, getValues, formState: { errors } } = useForm<ProductInput>({ resolver: zodResolver(productSchema), defaultValues: initial });
   const specs = useFieldArray({ control, name: "specs" });
+  const [excl, cost, currency] = useWatch({ control, name: ["priceExclVat", "costPrice", "currency"] });
+  const sym = { TRY: "₺", EUR: "€", USD: "$" }[currency];
+  const e = toNum(excl), c = toNum(cost);
+  const margin = Number.isFinite(e) && Number.isFinite(c) && e > 0 ? { amount: e - c, pct: ((e - c) / e) * 100 } : null;
+
+  // KDV hariç / dahil alanları KDV oranına göre birbirini günceller
+  const rate = () => { const r = getValues("vatRate"); return Number.isFinite(r) ? r : 0; };
+  const fromExcl = (v: string) => { const n = toNum(v); setValue("priceInclVat", fmt(n * (1 + rate() / 100)), { shouldDirty: true }); };
+  const fromIncl = (v: string) => { const n = toNum(v); setValue("priceExclVat", fmt(n / (1 + rate() / 100)), { shouldDirty: true }); };
+  const fromRate = () => { const n = toNum(getValues("priceExclVat")); if (Number.isFinite(n)) setValue("priceInclVat", fmt(n * (1 + rate() / 100)), { shouldDirty: true }); };
 
   const onSubmit = handleSubmit((v) =>
     start(async () => {
@@ -83,6 +97,32 @@ export function ProductForm({ id, initial, categories, catalogs }: {
           <CheckList items={catalogs.map((c) => ({ id: c.id, label: c.title }))} value={field.value} onChange={field.onChange} empty="Henüz katalog yok." />
         )} />
       </Field>
+
+      <section className="border border-primary/40 bg-secondary/40 p-4">
+        <div className="mb-4">
+          <p className="text-sm font-semibold">Fiyatlandırma</p>
+          <p className="text-xs text-muted-foreground">Yalnızca yönetim panelinde görünür; sitede hiçbir yerde gösterilmez.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field label="Maliyet" error={errors.costPrice?.message} htmlFor="costPrice"><Input id="costPrice" inputMode="decimal" placeholder="0,00" {...register("costPrice")} /></Field>
+          <Field label="Satış (KDV hariç)" error={errors.priceExclVat?.message} htmlFor="priceExclVat"><Input id="priceExclVat" inputMode="decimal" placeholder="0,00" {...register("priceExclVat", { onChange: (ev) => fromExcl(ev.target.value) })} /></Field>
+          <Field label="Satış (KDV dahil)" error={errors.priceInclVat?.message} htmlFor="priceInclVat"><Input id="priceInclVat" inputMode="decimal" placeholder="0,00" {...register("priceInclVat", { onChange: (ev) => fromIncl(ev.target.value) })} /></Field>
+          <Field label="KDV oranı (%)" error={errors.vatRate?.message} htmlFor="vatRate"><Input id="vatRate" type="number" min={0} max={100} {...register("vatRate", { valueAsNumber: true, onChange: fromRate })} /></Field>
+          <Field label="Para birimi" htmlFor="currency">
+            <Controller control={control} name="currency" render={({ field }) => (
+              <Select value={field.value} onValueChange={(v) => v && field.onChange(v)} items={Object.entries(CURRENCY_LABEL).map(([value, label]) => ({ value, label }))}>
+                <SelectTrigger id="currency" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>{Object.entries(CURRENCY_LABEL).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
+              </Select>
+            )} />
+          </Field>
+          <div className="flex items-end pb-1 text-sm">
+            {margin ? (
+              <p>Brüt kâr: <b className={margin.amount < 0 ? "text-destructive" : ""}>{sym}{fmt(margin.amount)}</b> <span className="text-muted-foreground">(%{margin.pct.toFixed(1)})</span></p>
+            ) : <p className="text-xs text-muted-foreground">Maliyet ve KDV hariç fiyat girilince kâr hesaplanır.</p>}
+          </div>
+        </div>
+      </section>
 
       <div className="flex flex-wrap gap-6">
         <Controller control={control} name="isPublished" render={({ field }) => <Toggle label="Yayında" checked={field.value} onChange={field.onChange} />} />

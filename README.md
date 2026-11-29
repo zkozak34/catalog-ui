@@ -74,3 +74,9 @@ docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db s
 - Listede arama (firma, yetkili, e-posta, telefon, vergi no, il) ve durum filtresi var; "CSV indir" aynı filtreyle Excel uyumlu (UTF-8, `;` ayraçlı) dosya üretir.
 - Talep detayında "Müşteriye dönüştür" veya mevcut müşteriye bağlama yapılabilir. Müşteri silinirse bağlı talepler silinmez.
 - Müşteri verisi kişisel veri içerir (KVKK): yalnızca panelde görünür, public sitede hiçbir yerde kullanılmaz. Veritabanı yedeklerini ve CSV dosyalarını buna göre koruyun.
+
+## Ürün fiyatları (yalnızca admin)
+
+Ürün formunda maliyet, KDV hariç ve KDV dahil satış fiyatı, KDV oranı ve para birimi girilebilir; KDV hariç/dahil alanları oran üzerinden birbirini otomatik günceller, maliyet girilince brüt kâr gösterilir. Fiyatlar sitede hiçbir yerde gösterilmez.
+
+Güvenlik: `src/lib/db.ts` içinde Prisma istemcisi fiyat alanlarını varsayılan olarak **hiçbir sorguda döndürmez** (`omit`). Yalnızca yönetim paneli ürün düzenleme sorgusu `PRODUCT_PRICE_FIELDS_VISIBLE` ile bunları açıkça ister. Yeni bir yönetim sorgusu fiyat gerektiriyorsa aynı şekilde `omit: { ...PRODUCT_PRICE_FIELDS_VISIBLE }` verin.

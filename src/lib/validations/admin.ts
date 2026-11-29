@@ -13,6 +13,9 @@ export const categorySchema = z.object({
 });
 export type CategoryInput = z.infer<typeof categorySchema>;
 
+// Fiyat: boş ya da en çok 2 ondalıklı pozitif sayı (virgül veya nokta)
+const priceStr = z.union([z.literal(""), z.string().trim().regex(/^\d{1,10}([.,]\d{1,2})?$/, "Geçerli bir tutar girin (örn. 1250,50)")]);
+
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Ad en az 2 karakter olmalı").max(160),
   slug: z.string().trim().max(180).regex(/^[a-z0-9-]*$/, "Yalnızca küçük harf, rakam ve tire").optional().or(z.literal("")),
@@ -25,6 +28,11 @@ export const productSchema = z.object({
   isPublished: z.boolean(),
   order: num,
   catalogIds: z.array(z.string()),
+  costPrice: priceStr,
+  priceExclVat: priceStr,
+  priceInclVat: priceStr,
+  vatRate: z.number({ error: "KDV oranı girin" }).int("Tam sayı girin").min(0).max(100),
+  currency: z.enum(["TRY", "EUR", "USD"]),
 });
 export type ProductInput = z.infer<typeof productSchema>;
 
