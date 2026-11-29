@@ -36,9 +36,9 @@ export default async function CustomersPage({ searchParams }: PageProps<"/mak-ad
       <AdminHeader title="Müşteriler" text="Müşteri ve potansiyel müşteri kayıtları" actionHref="/mak-admin/musteriler/yeni" actionLabel="Yeni müşteri" />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <form action="/mak-admin/musteriler" className="flex flex-1 gap-2 sm:max-w-md">
+        <form action="/mak-admin/musteriler" className="flex flex-1 items-center gap-2 sm:max-w-md">
           {durum && <input type="hidden" name="durum" value={durum} />}
-          <Input name="q" defaultValue={q} placeholder="Firma, yetkili, e-posta, telefon, vergi no…" aria-label="Müşteri ara" />
+          <Input name="q" defaultValue={q} placeholder="Firma, yetkili, e-posta, telefon, vergi no…" aria-label="Müşteri ara" className="h-10" />
           <Button type="submit" variant="outline" size="icon" aria-label="Ara"><Search /></Button>
         </form>
         <a href={`/mak-admin/musteriler/export${qs({})}`} className={buttonVariants({ variant: "outline" })}><Download /> CSV indir</a>
