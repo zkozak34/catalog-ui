@@ -52,23 +52,29 @@ model Category {
 }
 
 model Product {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  categoryId  String
-  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  summary     String?
-  description String?
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  categoryId   String
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  summary      String?
+  description  String?
   // Teknik özellikler: [{ "key": "Malzeme", "value": "ABS" }]
-  specs       Json         @default("[]")
-  images      String[]
-  isFeatured  Boolean      @default(false)
-  isPublished Boolean      @default(true)
-  order       Int          @default(0)
-  catalogs    CatalogPdf[]
-  inquiries   Inquiry[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  specs        Json          @default("[]")
+  images       String[]
+  isFeatured   Boolean       @default(false)
+  isPublished  Boolean       @default(true)
+  order        Int           @default(0)
+  // Fiyat bilgileri yalnızca yönetim panelindedir; db istemcisi bunları varsayılan olarak okumaz (src/lib/db.ts)
+  costPrice    Decimal?      @db.Decimal(12, 2)
+  priceExclVat Decimal?      @db.Decimal(12, 2)
+  priceInclVat Decimal?      @db.Decimal(12, 2)
+  vatRate      Int           @default(20)
+  currency     PriceCurrency @default(TRY)
+  catalogs     CatalogPdf[]
+  inquiries    Inquiry[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   @@index([categoryId])
 }
@@ -145,4 +151,10 @@ model Customer {
   updatedAt   DateTime       @updatedAt
 
   @@index([status, createdAt])
+}
+
+enum PriceCurrency {
+  TRY
+  EUR
+  USD
 }
