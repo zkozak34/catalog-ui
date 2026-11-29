@@ -33,6 +33,10 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
         <h2 className={legend}>Şirket</h2>
         <Field label="Şirket adı *" error={errors.companyName?.message} htmlFor="companyName"><Input id="companyName" {...register("companyName")} /></Field>
         <Field label="Slogan" htmlFor="tagline"><Input id="tagline" {...register("tagline")} /></Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Vergi dairesi" hint="Fatura çıktısında görünür" htmlFor="taxOffice"><Input id="taxOffice" {...register("taxOffice")} /></Field>
+          <Field label="Vergi no" error={errors.taxNumber?.message} htmlFor="taxNumber"><Input id="taxNumber" inputMode="numeric" maxLength={11} {...register("taxNumber")} /></Field>
+        </div>
       </section>
       <section className={group}>
         <h2 className={legend}>İletişim</h2>

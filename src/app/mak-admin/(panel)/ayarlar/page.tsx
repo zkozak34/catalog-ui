@@ -16,6 +16,8 @@ export default async function SettingsPage() {
         phones: (s?.phones ?? []).join("\n"),
         email: s?.email ?? "",
         address: s?.address ?? "",
+        taxOffice: s?.taxOffice ?? "",
+        taxNumber: s?.taxNumber ?? "",
         mapLat: s?.mapLat ?? null,
         mapLng: s?.mapLng ?? null,
         mapEmbedUrl: s?.mapEmbedUrl ?? "",

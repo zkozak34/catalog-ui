@@ -18,6 +18,8 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
       phones: v.phones.split("\n").map((p) => p.trim()).filter(Boolean),
       email: v.email || null,
       address: v.address || null,
+      taxOffice: v.taxOffice || null,
+      taxNumber: v.taxNumber || null,
       mapLat: v.mapLat,
       mapLng: v.mapLng,
       mapEmbedUrl: v.mapEmbedUrl || null,

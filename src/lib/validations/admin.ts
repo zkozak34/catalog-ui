@@ -55,6 +55,8 @@ export const settingsSchema = z.object({
   phones: z.string().max(1000), // satır başına bir telefon
   email: z.union([z.literal(""), z.email("Geçerli e-posta girin")]),
   address: optStr(500),
+  taxOffice: optStr(100),
+  taxNumber: z.union([z.literal(""), z.string().trim().regex(/^\d{10,11}$/, "Vergi no 10 haneli (TCKN için 11 haneli) olmalı")]),
   mapLat: z.number().min(-90).max(90).nullable(),
   mapLng: z.number().min(-180).max(180).nullable(),
   mapEmbedUrl: z.union([z.literal(""), z.url("Geçerli URL girin")]),
