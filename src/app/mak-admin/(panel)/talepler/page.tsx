@@ -8,7 +8,7 @@ export const metadata = { title: "Talepler" };
 export default async function InquiriesPage({ searchParams }: PageProps<"/mak-admin/talepler">) {
   const sp = await searchParams;
   const durum = typeof sp.durum === "string" && sp.durum in INQUIRY_STATUS_LABEL ? (sp.durum as keyof typeof INQUIRY_STATUS_LABEL) : undefined;
-  const rows = await db.inquiry.findMany({ where: durum ? { status: durum } : {}, orderBy: { createdAt: "desc" }, take: 200, include: { products: { select: { name: true } } } });
+  const rows = await db.inquiry.findMany({ where: durum ? { status: durum } : {}, orderBy: { createdAt: "desc" }, take: 200, include: { products: { select: { name: true } }, customer: { select: { companyName: true } } } });
   const chip = (active: boolean) => `border px-3 py-1.5 text-sm ${active ? "border-[#16181b] bg-[#16181b] text-white" : "bg-card hover:border-primary"}`;
   return (
     <>
@@ -25,7 +25,7 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/mak-ad
           <tbody className="divide-y">
             {rows.map((i) => (
               <tr key={i.id} className="hover:bg-secondary">
-                <td className="p-3"><Link href={`/mak-admin/talepler/${i.id}`} className={`block ${i.status === "NEW" ? "font-semibold" : ""}`}>{i.name}<span className="block text-xs font-normal text-muted-foreground">{i.email || i.phone}</span></Link></td>
+                <td className="p-3"><Link href={`/mak-admin/talepler/${i.id}`} className={`block ${i.status === "NEW" ? "font-semibold" : ""}`}>{i.name}<span className="block text-xs font-normal text-muted-foreground">{i.email || i.phone}</span>{i.customer && <span className="mt-0.5 inline-block border px-1 text-[11px] font-normal text-primary">Müşteri: {i.customer.companyName}</span>}</Link></td>
                 <td className="p-3">{INQUIRY_TYPE_LABEL[i.type]}</td>
                 <td className="p-3">{i.products.length ? i.products.map((p) => p.name).join(", ") : "—"}</td>
                 <td className="p-3 font-mono text-xs whitespace-nowrap">{i.createdAt.toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</td>

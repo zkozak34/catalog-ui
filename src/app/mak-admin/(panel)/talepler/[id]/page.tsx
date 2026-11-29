@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminHeader } from "@/components/admin/page-header";
+import { InquiryCustomer } from "@/components/admin/inquiry-customer";
 import { InquiryStatusSelect } from "@/components/admin/inquiry-status";
 import { DeleteButton } from "@/components/admin/ui";
 import { deleteInquiry } from "@/lib/actions/inquiries";
@@ -9,10 +10,12 @@ import { INQUIRY_TYPE_LABEL } from "@/lib/labels";
 
 export default async function InquiryDetailPage({ params }: PageProps<"/mak-admin/talepler/[id]">) {
   const { id } = await params;
-  let i = await db.inquiry.findUnique({ where: { id }, include: { products: { select: { name: true, slug: true } } } });
+  let i = await db.inquiry.findUnique({ where: { id }, include: { products: { select: { name: true, slug: true } }, customer: { select: { id: true, companyName: true } } } });
   if (!i) notFound();
   // Açılan yeni talep otomatik "okundu" olur
   if (i.status === "NEW") i = { ...i, ...(await db.inquiry.update({ where: { id }, data: { status: "READ" }, select: { status: true } })) };
+
+  const customers = await db.customer.findMany({ orderBy: { companyName: "asc" }, select: { id: true, companyName: true }, take: 500 });
 
   const rows: [string, React.ReactNode][] = [
     ["Tür", INQUIRY_TYPE_LABEL[i.type]],
@@ -33,6 +36,7 @@ export default async function InquiryDetailPage({ params }: PageProps<"/mak-admi
           ))}
         </dl>
         <div className="border bg-card p-4"><p className="eyebrow mb-2">Mesaj</p><p className="whitespace-pre-wrap text-sm leading-relaxed">{i.message}</p></div>
+        <div><p className="eyebrow mb-2">Müşteri</p><InquiryCustomer inquiryId={i.id} linked={i.customer} customers={customers} /></div>
         <div><p className="eyebrow mb-2">Durum</p><InquiryStatusSelect id={i.id} status={i.status} /></div>
         <DeleteButton action={deleteInquiry.bind(null, i.id)} redirectTo="/mak-admin/talepler" message="Bu talep kalıcı olarak silinsin mi?" />
       </div>
