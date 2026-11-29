@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, FolderTree, Inbox, LayoutDashboard, LogOut, Menu, Package, Settings, Files, ExternalLink } from "lucide-react";
+import { FileText, FolderTree, Inbox, LayoutDashboard, LogOut, Menu, Package, Users, Settings, Files, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { logout } from "@/lib/actions/auth";
@@ -11,6 +11,7 @@ import { logout } from "@/lib/actions/auth";
 const ITEMS = [
   { href: "/mak-admin", label: "Özet", icon: LayoutDashboard },
   { href: "/mak-admin/talepler", label: "Talepler", icon: Inbox },
+  { href: "/mak-admin/musteriler", label: "Müşteriler", icon: Users },
   { href: "/mak-admin/urunler", label: "Ürünler", icon: Package },
   { href: "/mak-admin/kategoriler", label: "Kategoriler", icon: FolderTree },
   { href: "/mak-admin/kataloglar", label: "PDF Kataloglar", icon: Files },

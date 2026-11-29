@@ -60,3 +60,23 @@ export const settingsSchema = z.object({
   seoDescription: optStr(320),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
+
+const optText = (max: number) => z.string().trim().max(max);
+export const CUSTOMER_STATUSES = ["LEAD", "ACTIVE", "PASSIVE"] as const;
+
+export const customerSchema = z.object({
+  companyName: z.string().trim().min(2, "Firma adı en az 2 karakter olmalı").max(160),
+  contactName: optText(120),
+  email: z.union([z.literal(""), z.string().trim().max(160).pipe(z.email("Geçerli bir e-posta girin"))]),
+  phone: optText(30),
+  taxOffice: optText(100),
+  taxNumber: z.union([z.literal(""), z.string().trim().regex(/^\d{10,11}$/, "Vergi no 10 haneli (TCKN için 11 haneli) olmalı")]),
+  address: optText(500),
+  city: optText(80),
+  district: optText(80),
+  country: z.string().trim().min(2, "Ülke girin").max(80),
+  website: z.union([z.literal(""), z.string().trim().max(200).regex(/^https?:\/\/\S+$/i, "http:// veya https:// ile başlayan bir adres girin")]),
+  notes: optText(5000),
+  status: z.enum(CUSTOMER_STATUSES),
+});
+export type CustomerInput = z.infer<typeof customerSchema>;
