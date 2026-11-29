@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { savePage } from "@/lib/actions/pages";
 import type { PageField } from "@/lib/page-schemas";
+import { FormSection } from "./form-section";
 
 type Obj = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Change = (v: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -93,17 +94,6 @@ function FieldRenderer({ field, value, onChange }: { field: PageField; value: an
 }
 
 // Üst seviye bölüm kartı: numaralı koyu başlık şeridi
-function Section({ index, title, children }: { index: number; title: string; children: React.ReactNode }) {
-  return (
-    <section className="border bg-card shadow-[0_1px_0_rgba(0,0,0,0.04)]">
-      <header className="flex items-center gap-3 bg-[#16181b] px-5 py-3 text-white">
-        <span className="font-mono text-xs text-primary">{String(index).padStart(2, "0")}</span>
-        <h2 className="font-display text-base font-semibold">{title}</h2>
-      </header>
-      <div className="p-5">{children}</div>
-    </section>
-  );
-}
 
 export function PageEditor({ pageKey, fields, initial, seoTitle, seoDescription }: {
   pageKey: string; fields: PageField[]; initial: Obj; seoTitle: string; seoDescription: string;
@@ -122,7 +112,7 @@ export function PageEditor({ pageKey, fields, initial, seoTitle, seoDescription 
   return (
     <div className="max-w-6xl space-y-6">
       {fields.map((f, i) => (
-        <Section key={f.key} index={i + 1} title={f.label}>
+        <FormSection key={f.key} no={i + 1} title={f.label}>
           {f.type === "group" ? (
             <div className="grid gap-5 lg:grid-cols-2">
               {f.fields.every((x) => x.type === "group") ? (
@@ -134,15 +124,15 @@ export function PageEditor({ pageKey, fields, initial, seoTitle, seoDescription 
           ) : (
             <FieldRenderer field={f} value={data[f.key]} onChange={(v) => setData({ ...data, [f.key]: v })} />
           )}
-        </Section>
+        </FormSection>
       ))}
 
-      <Section index={fields.length + 1} title="SEO">
+      <FormSection no={fields.length + 1} title="SEO">
         <div className="grid gap-x-5 gap-y-4 md:grid-cols-2">
           <div className="space-y-1.5"><Label className="text-[13px] font-semibold">SEO başlığı</Label><Input className="h-10 bg-background" value={seo.seoTitle} onChange={(e) => setSeo({ ...seo, seoTitle: e.target.value })} /></div>
           <div className="space-y-1.5"><Label className="text-[13px] font-semibold">SEO açıklaması</Label><Textarea rows={3} className="bg-background" value={seo.seoDescription} onChange={(e) => setSeo({ ...seo, seoDescription: e.target.value })} /></div>
         </div>
-      </Section>
+      </FormSection>
 
       <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
         <p className="text-sm text-muted-foreground">Değişiklikler “Kaydet” butonuna basınca yayına alınır.</p>

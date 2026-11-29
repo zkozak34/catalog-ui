@@ -15,6 +15,7 @@ import { saveSale } from "@/lib/actions/sales";
 import { SALE_STATUS_LABEL } from "@/lib/labels";
 import { calcLine, calcTotals, centsToDecimal, CURRENCY_SYMBOL, money } from "@/lib/sales";
 import { saleSchema, type SaleInput } from "@/lib/validations/admin";
+import { FormSection } from "./form-section";
 import { Field } from "./ui";
 
 export type SaleProduct = { id: string; name: string; unitPrice: number | null; vatRate: number; currency: keyof typeof CURRENCY_SYMBOL };
@@ -66,9 +67,7 @@ export function SaleForm({ id, number, initial, customers, products }: {
 
   return (
     <form onSubmit={onSubmit} className="max-w-5xl space-y-6" noValidate>
-      <section className="border bg-card">
-        <h2 className="flex items-center gap-3 bg-[#16181b] px-5 py-3 text-sm font-semibold text-white"><span className="font-mono text-xs text-primary">01</span>Satış bilgileri{number && <span className="ml-auto font-mono text-xs text-white/70">{number}</span>}</h2>
-        <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
+      <FormSection no="01" title="Satış bilgileri" action={number} cols={2} bodyClassName="lg:grid-cols-3">
           <div className="sm:col-span-2 lg:col-span-1">
             <Field label="Müşteri *" error={errors.customerId?.message} htmlFor="customerId">
               <Controller control={control} name="customerId" render={({ field }) => (
@@ -101,12 +100,9 @@ export function SaleForm({ id, number, initial, customers, products }: {
               </Select>
             )} />
           </Field>
-        </div>
-      </section>
+      </FormSection>
 
-      <section className="border bg-card">
-        <h2 className="flex items-center gap-3 bg-[#16181b] px-5 py-3 text-sm font-semibold text-white"><span className="font-mono text-xs text-primary">02</span>Ürün ve hizmet satırları</h2>
-        <div className="space-y-4 p-5">
+      <FormSection no="02" title="Ürün ve hizmet satırları">
           <p className="text-xs text-muted-foreground">Birim fiyatlar KDV hariç girilir; KDV ve iskonto satır bazında hesaplanır.</p>
           {lines.fields.map((f, i) => {
             const r = items?.[i] ? calcLine(items[i]) : { net: 0, vat: 0 };
@@ -145,23 +141,20 @@ export function SaleForm({ id, number, initial, customers, products }: {
           })}
           {itemsError && <p className="text-sm text-destructive" role="alert">{itemsError}</p>}
           <Button type="button" variant="outline" onClick={() => lines.append({ ...emptyLine })}><Plus /> Satır ekle</Button>
-        </div>
-      </section>
+      </FormSection>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <section className="border bg-card">
-          <h2 className="flex items-center gap-3 bg-[#16181b] px-5 py-3 text-sm font-semibold text-white"><span className="font-mono text-xs text-primary">03</span>Not</h2>
-          <div className="p-5"><Field label="Faturada görünecek not" error={errors.notes?.message} hint="Ödeme koşulları, banka bilgisi vb." htmlFor="notes"><Textarea id="notes" rows={5} {...register("notes")} /></Field></div>
-        </section>
-        <section className="border bg-card">
-          <h2 className="flex items-center gap-3 bg-[#16181b] px-5 py-3 text-sm font-semibold text-white"><span className="font-mono text-xs text-primary">04</span>Toplam</h2>
-          <dl className="space-y-2 p-5 text-sm">
+        <FormSection no="03" title="Not">
+          <Field label="Faturada görünecek not" error={errors.notes?.message} hint="Ödeme koşulları, banka bilgisi vb." htmlFor="notes"><Textarea id="notes" rows={5} {...register("notes")} /></Field>
+        </FormSection>
+        <FormSection no="04" title="Toplam">
+          <dl className="space-y-2 text-sm">
             {([["Ara toplam", totals.subtotal], ["İskonto", -totals.discountTotal], ["KDV hariç toplam", totals.netTotal], ["KDV", totals.vatTotal]] as const).map(([k, v]) => (
               <div key={k} className="flex justify-between"><dt className="text-muted-foreground">{k}</dt><dd className="tabular-nums">{money(centsToDecimal(v), currency)}</dd></div>
             ))}
             <div className="flex justify-between border-t pt-3 text-base"><dt className="font-semibold">Genel toplam</dt><dd className="tabular-nums font-bold">{money(centsToDecimal(totals.total), currency)}</dd></div>
           </dl>
-        </section>
+        </FormSection>
       </div>
 
       <div className="flex gap-3"><Button type="submit" size="lg" disabled={pending}>{pending ? "Kaydediliyor…" : "Kaydet"}</Button></div>

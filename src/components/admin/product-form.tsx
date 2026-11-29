@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { saveProduct } from "@/lib/actions/products";
 import { productSchema, type ProductInput } from "@/lib/validations/admin";
+import { FormSection } from "./form-section";
 import { CheckList, Field, ImageUploader, Toggle } from "./ui";
 
 const toNum = (s: string) => (s ? Number(s.replace(",", ".")) : NaN);
@@ -50,8 +51,8 @@ export function ProductForm({ id, initial, categories, catalogs }: {
   );
 
   return (
-    <form onSubmit={onSubmit} className="max-w-3xl space-y-5 border bg-card p-6">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={onSubmit} className="max-w-4xl space-y-6">
+      <FormSection no="01" title="Temel bilgiler" cols={2}>
         <Field label="Ürün adı *" error={errors.name?.message} htmlFor="name"><Input id="name" {...register("name")} /></Field>
         <Field label="Slug" error={errors.slug?.message} hint="Boş bırakılırsa addan üretilir" htmlFor="slug"><Input id="slug" {...register("slug")} /></Field>
         <Field label="Kategori *" error={errors.categoryId?.message} htmlFor="categoryId">
@@ -71,13 +72,17 @@ export function ProductForm({ id, initial, categories, catalogs }: {
           )} />
         </Field>
         <Field label="Sıra" error={errors.order?.message} htmlFor="order"><Input id="order" type="number" {...register("order", { valueAsNumber: true })} /></Field>
-      </div>
-      <Field label="Kısa özet" error={errors.summary?.message} htmlFor="summary"><Textarea id="summary" rows={2} {...register("summary")} /></Field>
-      <Field label="Detaylı açıklama" error={errors.description?.message} htmlFor="description"><Textarea id="description" rows={8} {...register("description")} /></Field>
+        <div className="sm:col-span-2"><Field label="Kısa özet" error={errors.summary?.message} htmlFor="summary"><Textarea id="summary" rows={2} {...register("summary")} /></Field></div>
+        <div className="sm:col-span-2"><Field label="Detaylı açıklama" error={errors.description?.message} htmlFor="description"><Textarea id="description" rows={8} {...register("description")} /></Field></div>
+      </FormSection>
 
-      <Field label="Görseller" hint="İlk görsel kapak olarak kullanılır (JPG, PNG, WebP)">
-        <Controller control={control} name="images" render={({ field }) => <ImageUploader value={field.value} onChange={field.onChange} max={8} />} />
-      </Field>
+      <FormSection no="02" title="Görseller">
+        <Field label="Görseller" hint="İlk görsel kapak olarak kullanılır (JPG, PNG, WebP)">
+          <Controller control={control} name="images" render={({ field }) => <ImageUploader value={field.value} onChange={field.onChange} max={8} />} />
+        </Field>
+      </FormSection>
+
+      <FormSection no="03" title="Teknik özellikler ve kataloglar">
 
       <div className="space-y-2">
         <p className="text-sm font-medium">Teknik özellikler</p>
@@ -97,13 +102,11 @@ export function ProductForm({ id, initial, categories, catalogs }: {
           <CheckList items={catalogs.map((c) => ({ id: c.id, label: c.title }))} value={field.value} onChange={field.onChange} empty="Henüz katalog yok." />
         )} />
       </Field>
+      </FormSection>
 
-      <section className="border border-primary/40 bg-secondary/40 p-4">
-        <div className="mb-4">
-          <p className="text-sm font-semibold">Fiyatlandırma</p>
-          <p className="text-xs text-muted-foreground">Yalnızca yönetim panelinde görünür; sitede hiçbir yerde gösterilmez.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <FormSection no="04" title="Fiyatlandırma" cols={2} bodyClassName="lg:grid-cols-3">
+        <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-3">Yalnızca yönetim panelinde görünür; sitede hiçbir yerde gösterilmez.</p>
+        <>
           <Field label="Maliyet" error={errors.costPrice?.message} htmlFor="costPrice"><Input id="costPrice" inputMode="decimal" placeholder="0,00" {...register("costPrice")} /></Field>
           <Field label="Satış (KDV hariç)" error={errors.priceExclVat?.message} htmlFor="priceExclVat"><Input id="priceExclVat" inputMode="decimal" placeholder="0,00" {...register("priceExclVat", { onChange: (ev) => fromExcl(ev.target.value) })} /></Field>
           <Field label="Satış (KDV dahil)" error={errors.priceInclVat?.message} htmlFor="priceInclVat"><Input id="priceInclVat" inputMode="decimal" placeholder="0,00" {...register("priceInclVat", { onChange: (ev) => fromIncl(ev.target.value) })} /></Field>
@@ -121,13 +124,16 @@ export function ProductForm({ id, initial, categories, catalogs }: {
               <p>Brüt kâr: <b className={margin.amount < 0 ? "text-destructive" : ""}>{sym}{fmt(margin.amount)}</b> <span className="text-muted-foreground">(%{margin.pct.toFixed(1)})</span></p>
             ) : <p className="text-xs text-muted-foreground">Maliyet ve KDV hariç fiyat girilince kâr hesaplanır.</p>}
           </div>
-        </div>
-      </section>
+        </>
+      </FormSection>
 
-      <div className="flex flex-wrap gap-6">
-        <Controller control={control} name="isPublished" render={({ field }) => <Toggle label="Yayında" checked={field.value} onChange={field.onChange} />} />
-        <Controller control={control} name="isFeatured" render={({ field }) => <Toggle label="Öne çıkan (anasayfada göster)" checked={field.value} onChange={field.onChange} />} />
-      </div>
+      <FormSection no="05" title="Yayın">
+        <div className="flex flex-wrap gap-6">
+          <Controller control={control} name="isPublished" render={({ field }) => <Toggle label="Yayında" checked={field.value} onChange={field.onChange} />} />
+          <Controller control={control} name="isFeatured" render={({ field }) => <Toggle label="Öne çıkan (anasayfada göster)" checked={field.value} onChange={field.onChange} />} />
+        </div>
+      </FormSection>
+
       <Button type="submit" size="lg" disabled={pending}>{pending ? "Kaydediliyor…" : "Kaydet"}</Button>
     </form>
   );

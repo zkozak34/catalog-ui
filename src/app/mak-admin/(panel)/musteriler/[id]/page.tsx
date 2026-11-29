@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminHeader } from "@/components/admin/page-header";
 import { CustomerForm } from "@/components/admin/customer-form";
+import { FormSection } from "@/components/admin/form-section";
 import { db } from "@/lib/db";
 import { INQUIRY_STATUS_LABEL, INQUIRY_TYPE_LABEL } from "@/lib/labels";
 
@@ -31,9 +32,9 @@ export default async function EditCustomerPage({ params }: PageProps<"/mak-admin
           district: c.district ?? "", country: c.country, website: c.website ?? "", notes: c.notes ?? "", status: c.status,
         }}
       />
-      <section className="mt-6 max-w-4xl border bg-card">
-        <h2 className="bg-[#16181b] px-5 py-3 text-sm font-semibold text-white"><span className="mr-3 font-mono text-xs text-primary">05</span>Bağlı talepler ({c.inquiries.length})</h2>
-        {c.inquiries.length === 0 ? (
+      <div className="mt-6 max-w-4xl">
+        <FormSection no="05" title={`Bağlı talepler (${c.inquiries.length})`} bodyClassName="p-0">
+{c.inquiries.length === 0 ? (
           <p className="p-5 text-sm text-muted-foreground">Bu müşteriye bağlı talep yok. Talep detayından müşteriye bağlayabilirsiniz.</p>
         ) : (
           <ul className="divide-y">
@@ -47,7 +48,8 @@ export default async function EditCustomerPage({ params }: PageProps<"/mak-admin
             ))}
           </ul>
         )}
-      </section>
+        </FormSection>
+      </div>
     </>
   );
 }
