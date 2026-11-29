@@ -102,6 +102,7 @@ export function SaleForm({ id, number, initial, customers, products }: {
       <section className="border bg-card">
         <h2 className="flex items-center gap-3 bg-[#16181b] px-5 py-3 text-sm font-semibold text-white"><span className="font-mono text-xs text-primary">02</span>Ürün ve hizmet satırları</h2>
         <div className="space-y-4 p-5">
+          <p className="text-xs text-muted-foreground">Birim fiyatlar KDV hariç girilir; KDV ve iskonto satır bazında hesaplanır.</p>
           {lines.fields.map((f, i) => {
             const r = items?.[i] ? calcLine(items[i]) : { net: 0, vat: 0 };
             const e = errors.items?.[i];
@@ -121,9 +122,9 @@ export function SaleForm({ id, number, initial, customers, products }: {
                   </Field>
                   <Field label="Açıklama *" error={e?.name?.message} htmlFor={`name-${i}`}><Input id={`name-${i}`} {...register(`items.${i}.name`)} /></Field>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.3fr)_auto]">
+                <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.3fr)_auto]">
                   <Field label="Adet" error={e?.quantity?.message} htmlFor={`qty-${i}`}><Input id={`qty-${i}`} type="number" step="any" min="0" {...register(`items.${i}.quantity`, { valueAsNumber: true })} /></Field>
-                  <Field label={`Birim fiyat (KDV hariç, ${sym})`} error={e?.unitPrice?.message} htmlFor={`price-${i}`}><Input id={`price-${i}`} type="number" step="0.01" min="0" {...register(`items.${i}.unitPrice`, { valueAsNumber: true })} /></Field>
+                  <Field label={`Birim fiyat (${sym})`} error={e?.unitPrice?.message} htmlFor={`price-${i}`}><Input id={`price-${i}`} type="number" step="0.01" min="0" {...register(`items.${i}.unitPrice`, { valueAsNumber: true })} /></Field>
                   <Field label="İskonto (%)" error={e?.discountPct?.message} htmlFor={`disc-${i}`}><Input id={`disc-${i}`} type="number" step="0.01" min="0" max="100" {...register(`items.${i}.discountPct`, { valueAsNumber: true })} /></Field>
                   <Field label="KDV (%)" error={e?.vatRate?.message} htmlFor={`vat-${i}`}><Input id={`vat-${i}`} type="number" step="1" min="0" max="100" {...register(`items.${i}.vatRate`, { valueAsNumber: true })} /></Field>
                   <div className="col-span-2 flex flex-col justify-end text-right text-sm sm:col-span-1">
