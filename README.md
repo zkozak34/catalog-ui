@@ -145,6 +145,7 @@ docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db s
 - İstemci IP'si, ters proxy'nin eklediği `X-Forwarded-For` değerinin **son** girdisinden alınır. Nginx'te `proxy_set_header X-Forwarded-For $remote_addr;` (veya `$proxy_add_x_forwarded_for`), Caddy'de varsayılan ayar yeterlidir. Uygulama proxy olmadan doğrudan internete açılırsa bu başlık sahtelenebilir.
 - Sayaçlar bellektedir: konteyner yeniden başlayınca sıfırlanır; tek konteyner için yeterlidir, birden fazla örnekte ortak bir depo (Redis) gerekir.
 - **Fiyat gizliliği:** `src/lib/db.ts` içinde Prisma istemcisi ürün fiyat alanlarını varsayılan olarak **hiçbir sorguda döndürmez** (`omit`). Yalnızca yönetim paneli sorguları `omit: { ...PRODUCT_PRICE_FIELDS_VISIBLE }` (veya açık `select`) ile bunları ister.
+- **Veri erişim sınırı:** `src/lib/db.ts` `server-only` ile korunur (client bileşeni import ederse derleme kırılır). Genel site veritabanını doğrudan değil, yalnızca `src/lib/public-data.ts` üzerinden okur; her sorguda açık `select` vardır ve müşteri/talep/satış tablolarına bu dosyadan erişim yoktur. Bu kural ESLint ile zorlanır (`no-restricted-imports`): genel sayfalarda `@/lib/db` import etmek lint hatasıdır. Yönetim okumaları `src/lib/admin-data.ts` ve panel sayfalarındadır.
 - **Yüklemeler:** MIME, boyut ve dosya imzası (magic byte) doğrulanır; yükleme ucu yalnızca oturumlu admine açıktır.
 
 ### Cloudflare Turnstile (opsiyonel bot doğrulaması)

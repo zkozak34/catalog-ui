@@ -3,18 +3,17 @@ import { Download, FileText } from "lucide-react";
 import { CatalogViewer } from "@/components/public/catalog-viewer";
 import { PageHero } from "@/components/public/section-heading";
 import { buttonVariants } from "@/components/ui/button";
-import { db } from "@/lib/db";
-import { getPage } from "@/lib/site";
+import { getPublicPage, listActiveCatalogs } from "@/lib/public-data";
 import { formatBytes } from "@/lib/utils";
 
 export async function generateMetadata() {
-  const p = await getPage("catalog");
+  const p = await getPublicPage("catalog");
   return { title: p.seoTitle ?? "Katalog", description: p.seoDescription ?? p.data.intro };
 }
 
 export default async function CatalogPage() {
-  const { data: d } = await getPage("catalog");
-  const catalogs = await db.catalogPdf.findMany({ where: { isActive: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
+  const { data: d } = await getPublicPage("catalog");
+  const catalogs = await listActiveCatalogs();
 
   return (
     <>

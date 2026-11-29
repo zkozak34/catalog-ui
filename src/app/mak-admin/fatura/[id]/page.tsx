@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { SALE_STATUS_LABEL } from "@/lib/labels";
 import { money } from "@/lib/sales";
-import { getSettings } from "@/lib/site";
+import { getAdminSettings } from "@/lib/admin-data";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Fatura çıktısı" };
@@ -21,7 +21,7 @@ export default async function InvoicePage({ params }: PageProps<"/mak-admin/fatu
   const { id } = await params;
   const [sale, seller] = await Promise.all([
     db.sale.findUnique({ where: { id }, include: { items: { orderBy: { order: "asc" } } } }),
-    getSettings(),
+    getAdminSettings(),
   ]);
   if (!sale) notFound();
   const c = sale.customerSnapshot as Snap;

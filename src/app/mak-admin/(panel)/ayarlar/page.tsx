@@ -1,11 +1,11 @@
 import { AdminHeader } from "@/components/admin/page-header";
 import { SettingsForm } from "@/components/admin/settings-form";
-import { getSettings } from "@/lib/site";
+import { getAdminSettings } from "@/lib/admin-data";
 
 export const metadata = { title: "Site Ayarları" };
 
 export default async function SettingsPage() {
-  const s = await getSettings();
+  const s = await getAdminSettings();
   const social = (s?.socialLinks ?? {}) as Record<string, string>;
   return (
     <>

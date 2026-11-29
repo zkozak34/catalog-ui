@@ -1,21 +1,20 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { InquiryForm } from "@/components/public/inquiry-form";
 import { PageHero } from "@/components/public/section-heading";
-import { db } from "@/lib/db";
 import { turnstileEnabled, turnstileSiteKey } from "@/lib/turnstile";
-import { getPage, getSettings } from "@/lib/site";
+import { getPublicPage, getPublicSettings, listProductOptions } from "@/lib/public-data";
 
 export async function generateMetadata() {
-  const p = await getPage("contact");
+  const p = await getPublicPage("contact");
   return { title: p.seoTitle ?? "İletişim", description: p.seoDescription ?? p.data.intro };
 }
 
 export default async function ContactPage({ searchParams }: PageProps<"/iletisim">) {
   const sp = await searchParams;
   const [{ data: d }, s, products] = await Promise.all([
-    getPage("contact"),
-    getSettings(),
-    db.product.findMany({ where: { isPublished: true }, select: { id: true, name: true, slug: true }, orderBy: { name: "asc" } }),
+    getPublicPage("contact"),
+    getPublicSettings(),
+    listProductOptions(),
   ]);
   const slug = typeof sp.urun === "string" ? sp.urun : undefined;
   const defaultProductId = products.find((p) => p.slug === slug)?.id;

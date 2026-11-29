@@ -1,13 +1,13 @@
 import { SectionHeading, PageHero } from "@/components/public/section-heading";
-import { getPage } from "@/lib/site";
+import { getPublicPage } from "@/lib/public-data";
 
 export async function generateMetadata() {
-  const p = await getPage("about");
+  const p = await getPublicPage("about");
   return { title: p.seoTitle ?? "Kurumsal", description: p.seoDescription ?? p.data.intro };
 }
 
 export default async function AboutPage() {
-  const { data: d } = await getPage("about");
+  const { data: d } = await getPublicPage("about");
   return (
     <>
       <PageHero eyebrow="Kurumsal" title="Hakkımızda" text={d.intro} />

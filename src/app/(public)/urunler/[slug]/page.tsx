@@ -4,19 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Download } from "lucide-react";
 import { ProductCard } from "@/components/public/product-card";
 import { buttonVariants } from "@/components/ui/button";
-import { db } from "@/lib/db";
+import { getPublishedProduct, listRelatedProducts } from "@/lib/public-data";
 import { formatBytes } from "@/lib/utils";
-
-async function getProduct(slug: string) {
-  return db.product.findFirst({
-    where: { slug, isPublished: true },
-    include: { category: true, catalogs: { where: { isActive: true }, orderBy: { order: "asc" } } },
-  });
-}
 
 export async function generateMetadata({ params }: PageProps<"/urunler/[slug]">) {
   const { slug } = await params;
-  const p = await getProduct(slug);
+  const p = await getPublishedProduct(slug);
   if (!p) return {};
   return {
     title: p.name,
@@ -27,16 +20,11 @@ export async function generateMetadata({ params }: PageProps<"/urunler/[slug]">)
 
 export default async function ProductPage({ params }: PageProps<"/urunler/[slug]">) {
   const { slug } = await params;
-  const p = await getProduct(slug);
+  const p = await getPublishedProduct(slug);
   if (!p) notFound();
 
   const specs = (Array.isArray(p.specs) ? p.specs : []) as { key: string; value: string }[];
-  const related = await db.product.findMany({
-    where: { isPublished: true, categoryId: p.categoryId, NOT: { id: p.id } },
-    take: 3,
-    orderBy: { order: "asc" },
-    include: { category: true },
-  });
+  const related = await listRelatedProducts(p.categoryId, p.id);
 
   return (
     <>

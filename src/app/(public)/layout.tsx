@@ -1,13 +1,13 @@
 import { Footer } from "@/components/public/footer";
 import { FloatingActions } from "@/components/public/floating-actions";
 import { Header } from "@/components/public/header";
-import { getSettings } from "@/lib/site";
+import { getPublicSettings } from "@/lib/public-data";
 
 // İçerik admin panelinden değiştiği için sayfalar her istekte güncel okunur.
 export const dynamic = "force-dynamic";
 
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
-  const s = (await getSettings()) ?? {
+  const s = (await getPublicSettings()) ?? {
     companyName: "MAKPAR", tagline: null, phones: [], email: null, address: null, whatsappNumber: null, whatsappText: null,
   };
   return (

@@ -3,21 +3,20 @@ import { ArrowRight, FileText, ShieldCheck } from "lucide-react";
 import { ProductCard } from "@/components/public/product-card";
 import { SectionHeading } from "@/components/public/section-heading";
 import { buttonVariants } from "@/components/ui/button";
-import { db } from "@/lib/db";
-import { getPage } from "@/lib/site";
+import { getPublicPage, listActiveCategories, listFeaturedProducts } from "@/lib/public-data";
 
 export async function generateMetadata() {
-  const p = await getPage("home");
+  const p = await getPublicPage("home");
   return { title: { absolute: p.seoTitle ?? "MAKPAR Limited Şirketi | Makina ve Makina Ekipmanları" }, description: p.seoDescription ?? undefined };
 }
 
 type HeroSide = { eyebrow: string; title: string; text: string; ctaLabel: string; ctaHref: string };
 
 export default async function HomePage() {
-  const { data: d } = await getPage("home");
+  const { data: d } = await getPublicPage("home");
   const [categories, products] = await Promise.all([
-    db.category.findMany({ where: { isActive: true }, orderBy: { order: "asc" }, take: 6 }),
-    db.product.findMany({ where: { isPublished: true, isFeatured: true }, orderBy: { order: "asc" }, take: 6, include: { category: true } }),
+    listActiveCategories(6),
+    listFeaturedProducts(6),
   ]);
   const left: HeroSide | undefined = d.hero?.left;
   const right: HeroSide | undefined = d.hero?.right;

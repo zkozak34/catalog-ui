@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/public/product-card";
 import { PageHero } from "@/components/public/section-heading";
-import { db } from "@/lib/db";
+import { listActiveCategories, searchPublishedProducts } from "@/lib/public-data";
 
 export const metadata = { title: "Ürünlerimiz", description: "Makina, yedek parça ve özel üretim ekipman ürün grupları." };
 
@@ -10,22 +10,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/urunler
   const slug = typeof sp.kategori === "string" ? sp.kategori : undefined;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
 
-  const categories = await db.category.findMany({ where: { isActive: true }, orderBy: { order: "asc" } });
-  const products = await db.product.findMany({
-    where: {
-      isPublished: true,
-      category: { isActive: true, ...(slug ? { slug } : {}) },
-      ...(q
-        ? { OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { summary: { contains: q, mode: "insensitive" } },
-            { description: { contains: q, mode: "insensitive" } },
-          ] }
-        : {}),
-    },
-    orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-    include: { category: true },
-  });
+  const [categories, products] = await Promise.all([listActiveCategories(), searchPublishedProducts({ categorySlug: slug, q })]);
 
   const chip = (active: boolean) =>
     `border px-3 py-1.5 text-sm transition-colors ${active ? "border-[#16181b] bg-[#16181b] text-white" : "bg-card hover:border-primary"}`;
