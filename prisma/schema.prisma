@@ -101,17 +101,48 @@ enum InquiryStatus {
 }
 
 model Inquiry {
-  id        String        @id @default(cuid())
-  type      InquiryType   @default(CONTACT)
-  name      String
-  email     String?
-  phone     String?
-  company   String?
-  message   String
-  products  Product[]
-  status    InquiryStatus @default(NEW)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  id         String        @id @default(cuid())
+  type       InquiryType   @default(CONTACT)
+  name       String
+  email      String?
+  phone      String?
+  company    String?
+  message    String
+  products   Product[]
+  customerId String?
+  customer   Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  status     InquiryStatus @default(NEW)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([customerId])
+}
+
+enum CustomerStatus {
+  LEAD
+  ACTIVE
+  PASSIVE
+}
+
+model Customer {
+  id          String         @id @default(cuid())
+  companyName String
+  contactName String?
+  email       String?
+  phone       String?
+  taxOffice   String?
+  taxNumber   String?
+  address     String?
+  city        String?
+  district    String?
+  country     String         @default("Türkiye")
+  website     String?
+  notes       String?
+  status      CustomerStatus @default(LEAD)
+  inquiries   Inquiry[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
   @@index([status, createdAt])
 }
