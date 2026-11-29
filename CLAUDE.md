@@ -4,7 +4,7 @@
 
 Bu proje, mevcut `makpar-ltd.com` yapısını ve belirlenen görsel tasarım yönünü baz alarak **MAKPAR Limited Şirketi** (makina ve makina ekipmanları ticaret/tedarik, ABS/akrilik levhalar, endüstriyel titreşim ve darbe sönümlendiriciler, metal/kauçuk/plastik endüstriyel ürünler ve özel üretim çözümleri, yurt içi/yurt dışı ticaret) için sıfırdan yeniden inşa edilen kurumsal web uygulaması ve yönetim panelidir.
 
-- **Temel Hedef:** Kod müdahalesine gerek kalmadan tüm sayfa içeriklerini, ürün kataloglarını, PDF katalogları, gelen teklif/iletişim taleplerini ve site ayarlarını `/mak-admin` paneli üzerinden yönetebilmek.
+- **Temel Hedef:** Kod müdahalesine gerek kalmadan tüm sayfa içeriklerini, ürün kataloglarını, PDF katalogları, gelen teklif/iletişim taleplerini ve site ayarlarını ve müşteri kayıtlarını `/mak-admin` paneli üzerinden yönetebilmek. Müşteri modülü yalnızca admin panelindedir; public sitede müşteri verisi kullanılmaz.
 - **Dil:** Tüm arayüz metinleri, rota/içerik metinleri, hata mesajları ve kod yorumları temiz Türkçe olmalı (ihtiyaç halinde çoklu dil genişletmesine uygun mimari bırakılmalı).
 
 ## 2. Teknoloji Stack ve Sabit Kararlar

@@ -66,3 +66,11 @@ docker compose -f docker-compose.prod.yml run --rm migrate pnpm exec prisma db s
 1. Cloudflare panelinde Turnstile → Site ekle; alan adı olarak sitenizin domain'ini girin.
 2. Site key ve secret key'i `.env`'e yazın, konteyneri yeniden başlatın (`up -d`). Anahtarlar çalışma zamanında okunur, yeniden build gerekmez.
 3. Yerel denemede Cloudflare'in test anahtarları: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA` (her zaman geçer).
+
+## Müşteri modülü (yalnızca admin)
+
+`/mak-admin/musteriler`: firma odaklı müşteri kayıtları (firma, yetkili, iletişim, vergi, adres, notlar, durum: Potansiyel/Aktif/Pasif).
+
+- Listede arama (firma, yetkili, e-posta, telefon, vergi no, il) ve durum filtresi var; "CSV indir" aynı filtreyle Excel uyumlu (UTF-8, `;` ayraçlı) dosya üretir.
+- Talep detayında "Müşteriye dönüştür" veya mevcut müşteriye bağlama yapılabilir. Müşteri silinirse bağlı talepler silinmez.
+- Müşteri verisi kişisel veri içerir (KVKK): yalnızca panelde görünür, public sitede hiçbir yerde kullanılmaz. Veritabanı yedeklerini ve CSV dosyalarını buna göre koruyun.
