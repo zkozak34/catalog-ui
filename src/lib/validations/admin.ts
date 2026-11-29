@@ -90,3 +90,26 @@ export const customerSchema = z.object({
   status: z.enum(CUSTOMER_STATUSES),
 });
 export type CustomerInput = z.infer<typeof customerSchema>;
+
+const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Geçerli bir tarih girin");
+const numErr = { error: "Sayı girin" };
+
+export const saleItemSchema = z.object({
+  productId: z.string().nullable(),
+  name: z.string().trim().min(1, "Satır açıklaması boş olamaz").max(200),
+  quantity: z.number(numErr).gt(0, "Adet 0'dan büyük olmalı").max(1_000_000),
+  unitPrice: z.number(numErr).min(0, "Fiyat negatif olamaz").max(1_000_000_000),
+  vatRate: z.number(numErr).int("KDV tam sayı olmalı").min(0).max(100),
+  discountPct: z.number(numErr).min(0, "İskonto 0-100 arası olmalı").max(100, "İskonto 0-100 arası olmalı"),
+});
+
+export const saleSchema = z.object({
+  customerId: z.string().min(1, "Müşteri seçin"),
+  date: dateStr,
+  dueDate: z.union([z.literal(""), dateStr]),
+  status: z.enum(["PENDING", "PAID", "CANCELLED"]),
+  currency: z.enum(["TRY", "EUR", "USD"]),
+  notes: z.string().trim().max(2000),
+  items: z.array(saleItemSchema).min(1, "En az bir satır ekleyin").max(100),
+});
+export type SaleInput = z.infer<typeof saleSchema>;
